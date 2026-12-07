@@ -18,6 +18,26 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <!-- 阿梓音樂：自動上網抓歌詞（azu5 移到最上面，一打開就看得到） -->
+    <SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:key="azu_fetch_lyrics"
+        android:layout="@layout/preference_switch"
+        android:summary="@string/azu_fetch_lyrics_summary"
+        android:title="@string/azu_fetch_lyrics"
+        android:widgetLayout="@layout/preference_switch_widget"
+        app:iconSpaceReserved="false" />
+
+    <SwitchPreferenceCompat
+        android:defaultValue="false"
+        android:dependency="azu_fetch_lyrics"
+        android:key="azu_fetch_lyrics_wifi_only"
+        android:layout="@layout/preference_switch"
+        android:summary="@string/azu_fetch_lyrics_wifi_only_summary"
+        android:title="@string/azu_fetch_lyrics_wifi_only"
+        android:widgetLayout="@layout/preference_switch_widget"
+        app:iconSpaceReserved="false" />
+
     <SwitchPreferenceCompat
         android:defaultValue="false"
         android:key="lyric_bold"

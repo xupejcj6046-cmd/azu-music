@@ -64,13 +64,13 @@ class NowPlayingDrawable(context: Context) : Drawable() {
     private var sy: Float = 1f // scale y
     private var lc: Float = 0f // left current
     private var li: Float = 0f // left initial
-    private var lt: Float = barHeightMin.toFloat() // left target
+    private var lt: Float = barHeight.toFloat() // left target（阿梓音樂：預設等級 0＝暫停符號）
     private var mc: Float = 0f // middle current
     private var mi: Float = 0f // middle initial
-    private var mt: Float = barHeightMin.toFloat() // middle target
+    private var mt: Float = 0f // middle target
     private var rc: Float = 0f // right current
     private var ri: Float = 0f // right initial
-    private var rt: Float = barHeightMin.toFloat() // right target
+    private var rt: Float = barHeight.toFloat() // right target
     private var ts: Long = 0L
 
     init {
@@ -153,9 +153,11 @@ class NowPlayingDrawable(context: Context) : Drawable() {
         ri = rc
         when (level) {
             0 -> {
-                lt = barHeightMin.toFloat()
-                mt = barHeightMin.toFloat()
-                rt = barHeightMin.toFloat()
+                // 阿梓音樂：暫停時原本是三條短線，看起來像「---」被當成錯誤；
+                // 改成左右兩條長柱、中間收掉 → 暫停符號「‖」
+                lt = barHeight.toFloat()
+                mt = 0f
+                rt = barHeight.toFloat()
             }
 
             1 -> {

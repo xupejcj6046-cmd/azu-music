@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 阿梓音樂自己加的字串（跟上游 strings.xml 分開，之後合併上游比較不會衝突） -->
+<resources>
+    <string name="azu_based_on_gramophone">Based on Gramophone (GPL-3.0)</string>
+    <string name="azu_category_works">Works</string>
+    <string name="azu_unknown_work">Unknown work</string>
+    <string name="azu_fetch_lyrics">Fetch lyrics online</string>
+    <string name="azu_fetch_lyrics_summary">When a song has no lyrics, look it up on LRCLIB (sends title, artist, album and length only). Saved inside the app for your own use.</string>
+    <string name="azu_fetch_lyrics_wifi_only">Only on Wi-Fi</string>
+    <string name="azu_fetch_lyrics_wifi_only_summary">Do not fetch lyrics on mobile data</string>
+    <string name="azu_category_server">Server</string>
+    <string name="azu_server_title">Streaming server</string>
+    <string name="azu_server_summary">Navidrome / Subsonic on your own computer or NAS</string>
+    <string name="azu_server_explain">Your password is not stored; only a login token is kept on this phone.</string>
+    <string name="azu_server_url">Server address (e.g. http://192.168.1.10:4533)</string>
+    <string name="azu_server_user">Username</string>
+    <string name="azu_server_password">Password</string>
+    <string name="azu_server_save">Test and save</string>
+    <string name="azu_server_remove">Remove</string>
+    <string name="azu_server_removed">Server removed</string>
+    <string name="azu_server_fill_all">Please fill in address, username and password</string>
+    <string name="azu_server_ok">Connected. Loading songs…</string>
+    <string name="azu_report_title">Report a problem</string>
+    <string name="azu_report_summary">Send a problem or suggestion to the developer</string>
+    <string name="azu_report_explain_share">Everything below will be sent. You can edit it first. Then pick an app (LINE, email…) to send it.</string>
+    <string name="azu_report_explain_form">Everything below will be filled into the report form. You can edit it here and in the form. Long text does not fit in the form: only the key lines of a crash log are included. Use Share to send the full log.</string>
+    <string name="azu_report_share">Share</string>
+    <string name="azu_report_open_form">Open form</string>
+    <string name="azu_report_subject">AzuMusic problem report</string>
+    <string name="azu_report_desc_header">[Problem]</string>
+    <string name="azu_report_desc_hint">(What did you do, what happened, and what did you expect?)</string>
+    <string name="azu_report_device_header">[Device]</string>
+    <string name="azu_report_crash_header">[Crash log]</string>
+    <string name="azu_report_truncated">…(too long, cut off here. Use Share to send the full log.)</string>
+    <string name="azu_report_no_app">No app can send this</string>
+    <string name="azu_crash_title">The app crashed last time</string>
+    <string name="azu_crash_message">Send the error log to the developer? The log is only stored on this phone and is sent only if you choose Send.</string>
+    <string name="azu_crash_view">View</string>
+    <string name="azu_crash_send">Send</string>
+    <string name="azu_crash_no">No</string>
+    <!-- 回報表單：Google 表單「預先填入的連結」的網址（到 viewform 為止）和段落題「問題內容」的 entry 編號；空白＝只用分享。
+         相簿、阿梓音樂、鏡花水月共用這一份（2026-12-03 司令塔轉達），所以內容第一行固定寫「App: 阿梓音樂 版本」 -->
+    <string name="azu_report_form_url" translatable="false">https://docs.google.com/forms/d/e/1FAIpQLSdI_ZicJGQrbLIsnigq_tB9jCK4y2tdcmHyxwm9f0l2nHnLvg/viewform</string>
+    <string name="azu_report_form_entry" translatable="false">entry.1063932174</string>
+    <!-- azu5 -->
+    <string name="azu_sort_more">More sort options…</string>
+    <string name="azu_lyrics_title">Lyrics</string>
+    <string name="azu_lyrics_summary">Auto-fetch lyrics, Wi-Fi only, lyric display</string>
+    <string name="azu_empty_permission">AzuMusic is not allowed to read the music on this phone yet.</string>
+    <string name="azu_empty_permission_btn">Allow access</string>
+    <string name="azu_empty_songs">No songs found yet.\nPut music files in the Music or Download folder, then tap Rescan.\nVery short sound files are hidden (Settings → Behavior).</string>
+    <string name="azu_empty_rescan">Rescan</string>
+    <string name="azu_empty_works">No anime songs yet.\nSongs whose title, album or file name has both the anime name and OP / ED show up here, e.g. \"[Tokyo Ghoul] OP1 unravel\".</string>
+    <string name="azu_empty_playlists">No playlists yet.\nTap ⋮ next to a song and choose Add to playlist.</string>
+    <string name="azu_empty_server">No streaming server yet.\nIf you have your own Navidrome or Subsonic server, set it up here.</string>
+    <string name="azu_empty_server_loaded">The server has no songs, or it could not be reached.\nCheck the address and that the server is running.</string>
+    <string name="azu_empty_server_btn">Set up server</string>
+    <string name="azu_empty_generic">Nothing here yet.</string>
+    <!-- azu6 -->
+    <string name="azu_timer_short">Timer</string>
+    <string name="azu_speed_short">Speed</string>
+    <string name="azu_lyrics_empty_title">No lyrics for this song</string>
+    <string name="azu_lyrics_empty_detail">・No lyrics embedded in the file\n・No .lrc file with the same name in its folder\n・%1$s</string>
+    <string name="azu_lyrics_reason_disabled">Online lyrics lookup is off (Settings → Lyrics)</string>
+    <string name="azu_lyrics_reason_missing_info">Title or artist is empty, cannot search online</string>
+    <string name="azu_lyrics_reason_no_network">No network, cannot search online automatically</string>
+    <string name="azu_lyrics_reason_wifi_only">Set to Wi-Fi only, you are on mobile data</string>
+    <string name="azu_lyrics_reason_not_found">The online lyrics library (LRCLIB) does not have it</string>
+    <string name="azu_lyrics_reason_unknown">The online lyrics library (LRCLIB) may still be searching, or does not have it</string>
+    <string name="azu_lyrics_reason_tried">Just searched: the online lyrics library (LRCLIB) does not have it</string>
+    <string name="azu_lyrics_reason_net_error">Could not reach the online lyrics library (LRCLIB). Check your network and try again</string>
+    <string name="azu_lyrics_search_once">Search online once</string>
+    <string name="azu_lyrics_searching">Searching…</string>
+    <string name="azu_queue_now_playing">Now playing</string>
+    <string name="azu_queue_up_next">Up next</string>
+    <string name="azu_swipe_play_next">Play next</string>
+    <string name="azu_swipe_add_end">Add to end</string>
+    <string name="azu_snack_play_next">Playing next: %1$s</string>
+    <string name="azu_snack_add_end">Added to end of queue: %1$s</string>
+    <string name="azu_snack_play_next_n">%1$d songs will play next</string>
+    <string name="azu_snack_add_end_n">%1$d songs added to end of queue</string>
+    <string name="azu_select_count">%1$d selected</string>
+    <string name="azu_sel_play_next">Next</string>
+    <string name="azu_sel_add_end">To end</string>
+    <string name="azu_sel_add_playlist">Playlist</string>
+    <string name="azu_sel_select_all">Select all</string>
+    <string name="azu_category_home">Home</string>
+    <string name="azu_home_recent">Recently played</string>
+    <string name="azu_home_most">Most played</string>
+    <string name="azu_home_added">Recently added</string>
+    <string name="azu_home_work">Random anime: %1$s</string>
+    <string name="azu_home_work_none">Random anime</string>
+    <string name="azu_home_work_shuffle">Another</string>
+    <string name="azu_home_recent_empty">No history yet. Songs you play will show up here.</string>
+    <string name="azu_home_most_empty">Play a few songs and your favourites will show up here.</string>
+    <string name="azu_home_added_empty">No songs found on this phone yet.</string>
+    <string name="azu_home_work_empty">No anime songs yet. Songs whose title or file name contain an anime name and OP/ED show up here.</string>
+    <string name="azu_home_play_next">Play next</string>
+    <string name="azu_home_add_end">Add to end of queue</string>
+</resources>

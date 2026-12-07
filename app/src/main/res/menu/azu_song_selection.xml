@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 阿梓音樂：長按多選的上方列 -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/azu_sel_play_next"
+        android:title="@string/azu_sel_play_next"
+        app:showAsAction="always|withText" />
+    <item
+        android:id="@+id/azu_sel_add_end"
+        android:title="@string/azu_sel_add_end"
+        app:showAsAction="always|withText" />
+    <item
+        android:id="@+id/azu_sel_add_playlist"
+        android:title="@string/azu_sel_add_playlist"
+        app:showAsAction="ifRoom|withText" />
+    <item
+        android:id="@+id/azu_sel_select_all"
+        android:title="@string/azu_sel_select_all"
+        app:showAsAction="never" />
+</menu>

@@ -261,9 +261,12 @@ class MainActivity : BaseActivity() {
     }
 
     @OptIn(FlowPreview::class, InternalCoroutinesApi::class)
-    fun addToPlaylistDialog(item: MediaItem) {
-        val song = Entry.ofMediaItem(item)
-        if (song == null) {
+    fun addToPlaylistDialog(item: MediaItem) = addToPlaylistDialog(listOf(item))
+
+    // 阿梓音樂：多選時一次加很多首（原本只收一首）
+    fun addToPlaylistDialog(items: List<MediaItem>) {
+        val songs = items.mapNotNull { Entry.ofMediaItem(it) }
+        if (songs.isEmpty()) {
             Toast.makeText(
                 this@MainActivity,
                 getString(R.string.edit_playlist_failed, "song == null"),
@@ -314,7 +317,7 @@ class MainActivity : BaseActivity() {
                             PlaylistAdapter.playlistNameDialog(this@MainActivity,
                                 R.string.create_playlist, "",
                                 { ItemManipulator.getDefaultPlaylistFile(it) }) { name ->
-                                addToPlaylist(null, name, listOf(song))
+                                addToPlaylist(null, name, songs)
                             }
                             return@setItems
                         }
@@ -323,7 +326,7 @@ class MainActivity : BaseActivity() {
                             ContentUris.withAppendedId(
                                 @Suppress("deprecation") MediaStore.Audio.Playlists.EXTERNAL_CONTENT_URI,
                                 pl.id!!
-                            ), null, listOf(song)
+                            ), null, songs
                         )
                     }
                     .setNegativeButton(android.R.string.cancel) { _, _ -> }
@@ -727,6 +730,8 @@ class MainActivity : BaseActivity() {
         handler.removeCallbacks(reportFullyDrawnRunnable)
         if (ready) throw IllegalStateException("ready is already true")
         ready = true
+        // 阿梓音樂：上次閃退過就問要不要把紀錄傳給開發者
+        org.akanework.gramophone.azu.AzuReport.maybeAskAboutCrash(this)
         Choreographer.getInstance().postFrameCallback {
             handler.postAtFrontOfQueueAsync {
                 try {
@@ -800,11 +805,9 @@ class MainActivity : BaseActivity() {
                 updateLibrary()
             } else {
                 maybeReportFullyDrawn() // TODO: is this still needed?
-                Toast.makeText(this, getString(R.string.grant_audio), Toast.LENGTH_LONG).show()
-                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                intent.setData("package:$packageName".toUri())
-                startActivity(intent)
-                finish()
+                // 阿梓音樂：原本會直接跳到系統設定頁並關掉 App，使用者會以為被踢出去；
+                // 改成留在 App 裡，列表顯示「還沒允許讀取音樂」的說明和「開啟權限」按鈕（AdapterFragment）。
+                azuWaitingForPermission = true
             }
         }
     }
@@ -822,6 +825,17 @@ class MainActivity : BaseActivity() {
             addToBackStack(System.currentTimeMillis().toString())
             hide(supportFragmentManager.fragments.last())
             add(R.id.container, frag.apply { args?.let { arguments = Bundle().apply(it) } })
+        }
+    }
+
+    // 阿梓音樂：從系統設定開完權限回來時，自動載入曲庫（原本要重開 App）
+    private var azuWaitingForPermission = false
+
+    override fun onResume() {
+        super.onResume()
+        if (azuWaitingForPermission && hasAudioPermission()) {
+            azuWaitingForPermission = false
+            updateLibrary()
         }
     }
 

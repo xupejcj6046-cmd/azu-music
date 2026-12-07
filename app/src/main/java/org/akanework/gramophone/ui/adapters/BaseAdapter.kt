@@ -117,6 +117,13 @@ abstract class BaseAdapter<T : Any>(
     override val itemCountForDecor
         get() = itemCount
     protected var list: Pair<List<T>, List<T>>? = null
+
+    /** 阿梓音樂：清單載入（或更新）完成時通知外面，用來顯示「空畫面說明」；參數是項目數。 */
+    var azuOnListLoaded: ((Int) -> Unit)? = null
+        set(value) {
+            field = value
+            list?.let { value?.invoke(it.second.size) } // 已經載入過就馬上通知一次
+        }
     protected var recyclerView: MyRecyclerView? = null
         private set
 
@@ -215,6 +222,7 @@ abstract class BaseAdapter<T : Any>(
                     @SuppressLint("NotifyDataSetChanged") notifyDataSetChanged()
                 if (sizeChanged) decorAdapter.updateSongCounter()
                 onListUpdated()
+                azuOnListLoaded?.invoke(it.second.size)
                 recyclerView?.doOnLayout {
                     recyclerView?.postOnAnimation { reportFullyDrawn() }
                 }
@@ -289,6 +297,7 @@ abstract class BaseAdapter<T : Any>(
         val subTitle: TextView = view.findViewById(R.id.artist)
         val trackCount: TextView? = view.findViewById(R.id.track_count)
         val moreButton: MaterialButton? = view.findViewById(R.id.more)
+        val azuDuration: TextView? = view.findViewById(R.id.azu_duration) // 阿梓音樂：歌曲時長
     }
 
     override fun onAttachedToRecyclerView(recyclerView: MyRecyclerView) {
@@ -360,10 +369,12 @@ abstract class BaseAdapter<T : Any>(
         }
         holder.title.text = titleOf(item) ?: virtualTitleOf(item)
         holder.subTitle.text = subTitleOf(item)
+        holder.azuDuration?.visibility = View.GONE // 列表之間會共用畫面元件，先藏起來，歌曲列表自己再打開
         holder.songCover.load(coverOf(item)) {
             placeholderScaleToFit(defaultCover)
             crossfade(true)
-            error(defaultCover)
+            // 阿梓音樂：沒封面時用名稱第一個字＋底色，不要一整排都是同一個圓點
+            error(org.akanework.gramophone.azu.AzuLetterCover(titleOf(item) ?: virtualTitleOf(item)))
         }
         holder.itemView.setOnClickListener {
             val pos = holder.bindingAdapterPosition
@@ -474,7 +485,7 @@ abstract class BaseAdapter<T : Any>(
     protected open fun getPinnedOrder(item: T): Int {
         return 0
     }
-    private fun subTitleOf(item: T): String {
+    protected open fun subTitleOf(item: T): String {
         return if (sorter.sortingHelper.canGetArtist())
             sorter.sortingHelper.getArtist(item) ?: context.getString(R.string.unknown_artist)
         else if (sorter.sortingHelper.canGetSize()) {

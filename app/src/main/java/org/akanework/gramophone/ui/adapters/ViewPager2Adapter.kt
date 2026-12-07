@@ -107,14 +107,28 @@ class ViewPager2Adapter(
             Songs(R.id.songs, R.string.category_songs),
             Albums(R.id.albums, R.string.category_albums),
             Artists(R.id.artists, R.string.category_artists),
+            Works(R.id.azu_works, R.string.azu_category_works), // 阿梓音樂：依動畫作品分組
             Genres(R.id.genres, R.string.category_genres),
             Dates(R.id.dates, R.string.category_dates),
             Folders(R.id.folders, R.string.folders),
             FileSystem(R.id.detailed_folders, R.string.filesystem),
-            Playlist(R.id.playlists, R.string.category_playlists)
+            Playlist(R.id.playlists, R.string.category_playlists),
+            Server(R.id.azu_server, R.string.azu_category_server), // 阿梓音樂：Navidrome／Subsonic 串流
+            Home(R.id.azu_home, R.string.azu_category_home), // 阿梓音樂 azu6：首頁（最近播放、最常播…）
         }
 
+        // 阿梓音樂：沒自訂過分頁時的預設。只露出常用的，azu6 起「首頁」排第一、「作品」排第三；
+        // 自訂過分頁的人，mapSettingToTabList 會把新的「首頁」補在最後（分隔線後＝隱藏），不打亂他排好的順序。
+        // 其他放在分隔線（null）後面＝隱藏，到「設定分頁順序」可以拉回來。
+        internal val AZU_DEFAULT_TABS: List<Tab?> = listOf(
+            Tab.Home, Tab.Songs, Tab.Works, Tab.Albums, Tab.Artists, Tab.Playlist, Tab.Server,
+            null,
+            Tab.Genres, Tab.Dates, Tab.Folders, Tab.FileSystem,
+        )
+
         fun mapSettingToTabList(setting: String): List<Tab?> {
+            if (setting.isEmpty())
+                return AZU_DEFAULT_TABS.filter { it != Tab.Genres || hasImprovedMediaStore() }
             val stList = if (!setting.isEmpty())
                 setting.split(",").flatMap {
                     if (it.isEmpty())

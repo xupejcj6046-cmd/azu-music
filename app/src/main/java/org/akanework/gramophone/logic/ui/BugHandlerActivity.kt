@@ -150,7 +150,8 @@ class BugHandlerActivity : BaseActivity() {
             .append(exceptionMessage)
             .toString()
 
-        if (BuildConfig.DEBUG && !log.contains("I crashed your app")) {
+        // 阿梓音樂：改版的當機紀錄不寄給上游作者（他不負責改版的錯誤），只留「分享」按鈕
+        if (true || BuildConfig.DEBUG && !log.contains("I crashed your app")) {
             shouldSendEmail = false
             findViewById<View>(R.id.emailCard).visibility = View.GONE
         }

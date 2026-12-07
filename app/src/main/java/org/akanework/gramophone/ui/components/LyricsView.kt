@@ -57,6 +57,8 @@ class LyricsView(context: Context, attrs: AttributeSet?) : FrameLayout(context, 
     var highlightTlTextColor = 0
         private set
     private var lyrics: SemanticLyrics? = null
+    // 阿梓音樂：沒歌詞時改顯示原因＋「上網找一次」
+    private val azuEmpty = org.akanework.gramophone.azu.AzuLyricsEmptyView(context)
     private val fullPlayer by lazy { (parent.parent as ViewGroup)
         .findViewById<FullBottomSheet>(R.id.full_player)!! }
 
@@ -170,6 +172,19 @@ class LyricsView(context: Context, attrs: AttributeSet?) : FrameLayout(context, 
             adapter!!.callback = cb
             adapter!!.updateLyrics(lyrics)
         }
+        // 阿梓音樂：沒歌詞說明疊在最上層
+        (azuEmpty.parent as? ViewGroup)?.removeView(azuEmpty)
+        addView(azuEmpty, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        azuUpdateEmpty()
+    }
+
+    // 阿梓音樂：有歌詞就藏說明、沒歌詞就藏原本的「找不到歌詞」改顯示說明
+    private fun azuUpdateEmpty() {
+        val empty = lyrics == null
+        azuEmpty.visibility = if (empty) VISIBLE else GONE
+        newView?.visibility = if (empty) INVISIBLE else VISIBLE
+        recyclerView?.visibility = if (empty) INVISIBLE else VISIBLE
+        if (empty) azuEmpty.refresh()
     }
 
     private fun updateFullPlayerVisibility() {
@@ -245,12 +260,19 @@ class LyricsView(context: Context, attrs: AttributeSet?) : FrameLayout(context, 
         lyrics = parsedLyrics
         adapter?.updateLyrics(lyrics)
         newView?.updateLyrics(lyrics)
+        azuUpdateEmpty()
     }
 
     override fun setPadding(left: Int, top: Int, right: Int, bottom: Int) {
         recyclerView?.setPadding(left, top, right, bottom)
         newView?.setPadding(left, top, right, bottom)
+        // 父類別建構時可能先呼叫 setPadding，那時 azuEmpty 還沒建立
+        @Suppress("SENSELESS_COMPARISON")
+        if (azuEmpty != null)
+            azuEmpty.setPadding(left + azuPad, top + azuPad, right + azuPad, bottom + azuPad)
     }
+
+    private val azuPad get() = (32 * resources.displayMetrics.density).toInt()
 
     fun updateTextColor(
         newColor: Int, newHighlightColor: Int, newHighlightTlColor: Int
@@ -258,6 +280,7 @@ class LyricsView(context: Context, attrs: AttributeSet?) : FrameLayout(context, 
         defaultTextColor = newColor
         highlightTextColor = newHighlightColor
         highlightTlTextColor = newHighlightTlColor
+        azuEmpty.setTextColor(newHighlightColor) // 沒歌詞說明用「目前這句」的顏色，未唱到的顏色太淡
         adapter?.updateTextColor(defaultTextColor, highlightTextColor)
         newView?.updateTextColor(
             defaultTextColor, highlightTextColor, highlightTlTextColor
@@ -272,6 +295,7 @@ class LyricsView(context: Context, attrs: AttributeSet?) : FrameLayout(context, 
 
     fun updateHighlightColor(newHighlightColor: Int) {
         highlightTextColor = newHighlightColor
+        azuEmpty.setTextColor(newHighlightColor)
         adapter?.updateTextColor(defaultTextColor, highlightTextColor)
         newView?.updateHighlightColor(highlightTextColor)
     }

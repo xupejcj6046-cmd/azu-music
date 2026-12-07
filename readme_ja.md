@@ -3,7 +3,7 @@
 ![GitHub tag (with filter)](https://img.shields.io/github/v/tag/FoedusProgramme/Gramophone?style=flat-square&logoColor=white&labelColor=black&color=white)
 [![Static Badge](https://img.shields.io/badge/Telegram-Content?style=flat-square&logo=telegram&logoColor=black&color=white)](https://t.me/AkaneDev)
 
-[English](./readme.md)
+[English](./readme_gramophone.md)
 
 Android のスタンダードを厳密に準拠した media3 と マテリアルデザインライブラリを使用して構築された健全な音楽プレーヤーです。
 

@@ -56,7 +56,9 @@ class GridPaddingDecoration(context: Context) : RecyclerView.ItemDecoration() {
             }
             throw IllegalStateException("can't find desired adapter?")
         }
-        if (adapter is BaseDecorAdapter<*> || adapter is DetailedFolderAdapter.FolderCardAdapter) {
+        // 阿梓音樂 azu6：首頁不是格狀列表，不加間距
+        if (adapter is BaseDecorAdapter<*> || adapter is DetailedFolderAdapter.FolderCardAdapter ||
+            adapter is org.akanework.gramophone.azu.AzuHomeAdapter) {
             return
         }
         if (adapter !is BaseAdapter<*>) {

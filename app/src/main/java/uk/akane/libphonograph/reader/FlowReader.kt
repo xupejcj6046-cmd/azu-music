@@ -337,6 +337,8 @@ class FlowReader(
     val artistListFlow: Flow<List<Artist>> = readerFlow.map { it.artistList!! }
     val genreListFlow: Flow<List<Genre>> = readerFlow.map { it.genreList!! }
     val dateListFlow: Flow<List<Date>> = readerFlow.map { it.dateList!! }
+    // 阿梓音樂：依動畫作品分組（沿用 Genre 型態）
+    val azuWorkListFlow: Flow<List<Genre>> = readerFlow.map { org.akanework.gramophone.azu.AzuWorks.build(it.songList) }
     val playlistListFlow = combine(mappedPlaylistsFlow, recentlyAddedFlow)
     { mappedPlaylists, recentlyAdded ->
         if (recentlyAdded != null) mappedPlaylists + recentlyAdded else mappedPlaylists

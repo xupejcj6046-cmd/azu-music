@@ -34,6 +34,8 @@ import kotlinx.coroutines.flow.flowOf
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import org.akanework.gramophone.R
 import org.akanework.gramophone.logic.enableEdgeToEdgePaddingListener
+import org.akanework.gramophone.logic.hasAudioPermission
+import androidx.lifecycle.lifecycleScope
 import org.akanework.gramophone.logic.ui.ItemHeightHelper
 import org.akanework.gramophone.logic.ui.MyRecyclerView
 import org.akanework.gramophone.ui.adapters.AlbumAdapter
@@ -71,12 +73,18 @@ class AdapterFragment : BaseFragment(null) {
         if (savedInstanceState?.containsKey("pendingRequest") == true) {
             pendingRequest = savedInstanceState.getBundle("pendingRequest")
         }
-        val rootView = inflater.inflate(R.layout.fragment_recyclerview, container, false)
+        // 阿梓音樂：外面包一層，清單是空的時候顯示說明（原本只有一片空白）
+        val rootView = inflater.inflate(R.layout.azu_fragment_list, container, false)
         recyclerView = rootView.findViewById(R.id.recyclerview)
         recyclerView.setRecycledViewPool((requireParentFragment() as ViewPagerFragment).recycledViewPool)
         recyclerView.enableEdgeToEdgePaddingListener()
         adapter = createAdapter(savedInstanceState)
         recyclerView.adapter = adapter.concatAdapter
+        azuEmptyBox = rootView.findViewById(R.id.azu_empty)
+        (adapter as? BaseAdapter<*>)?.azuOnListLoaded = { count ->
+            azuLastCount = count
+            azuUpdateEmpty()
+        }
         recyclerView.setAppBar((requireParentFragment() as ViewPagerFragment).appBarLayout)
         recyclerView.fastScroll(adapter, adapter.itemHeightHelper)
         (adapter as? RequestAdapter)?.let { it1 ->
@@ -89,7 +97,66 @@ class AdapterFragment : BaseFragment(null) {
         return rootView
     }
 
+    private var azuEmptyBox: View? = null
+    private var azuLastCount = -1 // -1＝還沒載入完，不顯示說明
+
+    override fun onResume() {
+        super.onResume()
+        azuUpdateEmpty() // 從系統設定開完權限回來，說明文字要跟著換
+    }
+
+    private fun azuUpdateEmpty() {
+        val box = azuEmptyBox ?: return
+        val ctx = context ?: return
+        val id = arguments?.getInt("ID", -1)
+        val libraryTab = id == R.id.songs || id == R.id.albums || id == R.id.artists ||
+                id == R.id.genres || id == R.id.dates || id == R.id.azu_works || id == R.id.azu_home
+        // 沒權限時曲庫根本不會載入，所以不等載入完就直接顯示說明
+        val noPermission = libraryTab && !ctx.hasAudioPermission()
+        if (!noPermission && azuLastCount != 0) {
+            box.visibility = View.GONE
+            return
+        }
+        val text = box.findViewById<android.widget.TextView>(R.id.azu_empty_text)
+        val button = box.findViewById<com.google.android.material.button.MaterialButton>(R.id.azu_empty_button)
+        var action: (() -> Unit)? = null
+        if (noPermission) {
+            text.setText(R.string.azu_empty_permission)
+            button.setText(R.string.azu_empty_permission_btn)
+            action = {
+                startActivity(
+                    android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                        .setData(android.net.Uri.fromParts("package", ctx.packageName, null))
+                )
+            }
+        } else when (id) {
+            R.id.azu_works -> text.setText(R.string.azu_empty_works)
+            R.id.playlists -> text.setText(R.string.azu_empty_playlists)
+            R.id.azu_server -> {
+                val configured = org.akanework.gramophone.azu.AzuSubsonic.config(ctx) != null
+                text.setText(if (configured) R.string.azu_empty_server_loaded else R.string.azu_empty_server)
+                button.setText(R.string.azu_empty_server_btn)
+                action = {
+                    org.akanework.gramophone.azu.AzuServerDialog.show(
+                        requireContext(), viewLifecycleOwner.lifecycleScope
+                    )
+                }
+            }
+            R.id.songs, R.id.albums, R.id.artists, R.id.genres, R.id.dates -> {
+                text.setText(R.string.azu_empty_songs)
+                button.setText(R.string.azu_empty_rescan)
+                action = { (activity as? org.akanework.gramophone.ui.MainActivity)?.updateLibrary() }
+            }
+            else -> text.setText(R.string.azu_empty_generic)
+        }
+        button.visibility = if (action != null) View.VISIBLE else View.GONE
+        button.setOnClickListener { action?.invoke() }
+        box.visibility = View.VISIBLE
+    }
+
     override fun onDestroyView() {
+        (adapter as? BaseAdapter<*>)?.azuOnListLoaded = null
+        azuEmptyBox = null
         adapter.onFullyDrawnListener = null
         super.onDestroyView()
     }
@@ -121,6 +188,9 @@ class AdapterFragment : BaseFragment(null) {
             R.id.albums -> AlbumAdapter(this, qTitle)
             R.id.artists -> ArtistAdapter(this)
             R.id.genres -> GenreAdapter(this)
+            R.id.azu_works -> org.akanework.gramophone.azu.AzuWorkAdapter(this)
+            R.id.azu_server -> org.akanework.gramophone.azu.AzuServerAdapter(this)
+            R.id.azu_home -> org.akanework.gramophone.azu.AzuHomeAdapter(this) // 阿梓音樂 azu6：首頁
             R.id.dates -> DateAdapter(this)
             R.id.folders -> DetailedFolderAdapter(this, false, savedInstanceState)
             R.id.detailed_folders -> DetailedFolderAdapter(this, true, savedInstanceState)
@@ -139,6 +209,9 @@ class AdapterFragment : BaseFragment(null) {
             R.id.albums -> R.string.category_albums
             R.id.artists -> R.string.category_artists
             R.id.genres -> R.string.category_genres
+            R.id.azu_works -> R.string.azu_category_works
+            R.id.azu_server -> R.string.azu_category_server
+            R.id.azu_home -> R.string.azu_category_home
             R.id.dates -> R.string.category_dates
             R.id.folders -> R.string.folders
             R.id.detailed_folders -> R.string.folders

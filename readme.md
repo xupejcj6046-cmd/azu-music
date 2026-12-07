@@ -1,94 +1,44 @@
-# Gramophone
-![GitHub](https://img.shields.io/github/license/FoedusProgramme/Gramophone?style=flat-square&logoColor=white&labelColor=black&color=white)
-![GitHub tag (with filter)](https://img.shields.io/github/v/tag/FoedusProgramme/Gramophone?style=flat-square&logoColor=white&labelColor=black&color=white)
-[![Static Badge](https://img.shields.io/badge/Telegram-Content?style=flat-square&logo=telegram&logoColor=black&color=white)](https://t.me/FoedusProgramme)
+# 阿梓音樂（Azu Music）
 
-[日本語](./readme_ja.md)
+Android 音樂播放器，針對動漫歌曲加了幾個功能。
+**這是 [Gramophone](https://github.com/FoedusProgramme/Gramophone) 的改版（fork），不是 Gramophone 官方版本。** 使用上的問題請回報到這裡，不要回報給 Gramophone 原作者。
 
-A sane music player built with media3 and the Material Design library that is following Android's standard strictly.
+> An unofficial modified version of [Gramophone](https://github.com/FoedusProgramme/Gramophone) (GPL-3.0) with a Traditional Chinese UI and anime-music features. Not affiliated with or endorsed by the Gramophone developers.
 
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
-     alt="Get it on F-Droid"
-     height="80">](https://f-droid.org/packages/org.akanework.gramophone/)
-[<img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" alt="Get it on IzzyOnDroid" height="80">](https://apt.izzysoft.de/fdroid/index/apk/org.akanework.gramophone)
-[<img src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png" alt="Get it on Google Play" height="80">](https://play.google.com/store/apps/details?id=org.akanework.gramophone&utm_source=github.com&utm_campaign=readme)
+## 下載安裝
 
-## Features
-- Light, stable, and minimalistic
-- Up-to-date Material 3 design and theme
-  - Dynamic player UI Monet color
-  - Monet themed icon (Android 12+)
-- Music library features
-  - Search and browse for your favourite music
-  - Uses MediaStore to quickly access on-device music
-  - List and grid views
-  - Browse songs by folder and filesystem
-  - Natural sorting and various other sorting options
-  - Playlist support
-- Synced lyrics
-  - LRC, TTML, SRT
-  - Supports word/syllable Karaoke lyrics synchronization
-- Full support for ReplayGain 2.0
-- Support for system/third-party Equalizer apps
+1. 用手機開 [Releases 最新版](https://github.com/xupejcj6046-cmd/azu-music/releases/latest)，下載 `.apk` 檔。
+2. 點下載好的檔案安裝；手機如果問「是否允許安裝不明來源的應用程式」，對你用的瀏覽器或檔案管理員按允許。
+3. 需要 Android 6.0 以上。套件名是 `com.azucat.music`，可以跟原版 Gramophone 同時裝。
 
-## Screenshots
-| ![Screenshot 1](https://raw.githubusercontent.com/FoedusProgramme/Gramophone/beta/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_1.jpg) | ![Screenshot 2](https://raw.githubusercontent.com/FoedusProgramme/Gramophone/beta/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_2.jpg) | ![Screenshot 3](https://raw.githubusercontent.com/FoedusProgramme/Gramophone/beta/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_3.jpg) |
-|------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| ![Screenshot 4](https://raw.githubusercontent.com/FoedusProgramme/Gramophone/beta/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_4.jpg) | ![Screenshot 5](https://raw.githubusercontent.com/FoedusProgramme/Gramophone/beta/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_5.jpg) | ![Screenshot 6](https://raw.githubusercontent.com/FoedusProgramme/Gramophone/beta/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_6.jpg) |
-| ![Screenshot 7](https://raw.githubusercontent.com/FoedusProgramme/Gramophone/beta/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_7.jpg) | ![Screenshot 8](https://raw.githubusercontent.com/FoedusProgramme/Gramophone/beta/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_8.jpg) | ![Screenshot 9](https://raw.githubusercontent.com/FoedusProgramme/Gramophone/beta/fastlane/screenshot_9.jpg) |
+## 跟原版 Gramophone 不一樣的地方
 
+以 Gramophone `beta` 分支的 commit `ab0099ff`（1.1.2 之後）為基礎，2026 年 12 月修改：
 
-## Installation
-You can download the latest stable version of the app from either [GitHub releases](https://github.com/FoedusProgramme/Gramophone/releases/latest), [F-Droid](https://f-droid.org/packages/org.akanework.gramophone/), or from [IzzyOnDroid](https://apt.izzysoft.de/fdroid/index/apk/org.akanework.gramophone).
+- **介面**：繁體中文；新增「首頁」分頁（最近播放、最常播、最近加入、隨機作品）；預設分頁精簡；排序選單改白話；沒封面的歌用歌名第一個字當封面；沒權限、沒歌時顯示說明而不是直接關掉 App。
+- **動漫功能**：「作品」分頁（OP／ED 依作品分類）、歌手／聲優拆分（例如「角色(CV:聲優)」）、日文亂碼歌名修正、日文五十音排序、從 [LRCLIB](https://lrclib.net/) 自動抓同步歌詞（可關）。
+- **串流**：可連自架的 Navidrome／Subsonic 伺服器（密碼不存在手機上，只存登入代碼）。
+- **操作**：迷你播放列左右滑切歌、歌曲往右滑＝下一首播放／往左滑＝加到最後、長按多選、播放畫面「定時」「速度」加文字。
+- **回報問題**：設定裡的「回報問題」和閃退回報都要你自己按才會送出，沒有自動上傳、沒有第三方追蹤；原版「寄信給原作者」的當機回報已拿掉。
+- 換了名稱和啟動圖示。
 
-Beta versions and sneak peeks are available in the [telegram channel](https://t.me/FoedusProgramme) or [chat](https://t.me/FoedusDiscussion).
+自己加的程式大多在 `app/src/main/java/org/akanework/gramophone/azu/`；每一版改了什麼、為什麼這樣做，寫在 [決策紀錄.md](./決策紀錄.md)。要看跟原版的完整差異：
 
-## Building
-To build this app, you will need the latest beta version of [Android Studio](https://developer.android.com/studio) and a fast network.
+```
+git diff ab0099ff HEAD
+```
 
-### 1. Submodules
+## 自己編譯
 
-Gramophone includes certain dependencies such as media3 as git submodule. Make sure you download git submodules by running `git submodule update --init --recursive` before trying to build Gramophone.
+```
+git clone --recursive https://github.com/xupejcj6046-cmd/azu-music.git
+```
 
-### 2. Set up package type
-Gramophone has a package type that indicates the source of the application package. Package type string is extracted from an external file named `package.properties`.
+需要 JDK 21 和 Android SDK。Windows 可以用 `azu-build.ps1`（`-Debug` 出測試版）；其他系統用 `./gradlew :app:assembleDebug`。正式版要自備簽章金鑰（不在這個倉庫裡）。
 
-Simply open your favorite text editor, type `releaseType=SelfBuilt`, and save it in the root folder of the repository as `package.properties`.
+## 授權
 
-### 3. Start the build
-Launch Android Studio and import your own app signing signature. You should be able to build Gramophone now.
-
-## License
-This project is licensed under the GNU General Public License v3.0 - see the [LICENSE](https://github.com/FoedusProgramme/Gramophone/blob/beta/LICENSE) file for details.
-
-## Translation
-<a href="https://hosted.weblate.org/engage/gramophone/">
-<img src="https://hosted.weblate.org/widget/gramophone/strings-xml/horizontal-auto.svg" alt="Translation status" />
-</a>
-
-## Notice
-- Discussion chat: [Telegram](https://t.me/FoedusDiscussion)
-- GitHub/F-Droid/IzzyOnDroid certificate SHA-256 digest: f451197ad7b80bd1bc981ba38a2c49d471856fb38bcc333676d6e8f8f3ce5d6e
-- Play Store certificate SHA-256 digest: 178869b0f9130d145b53404df4d4e5e311095406cb3c51a3e7a4b03bb3e87786
-
-## FAQ
-
-**Why can't I see songs shorter than 60 seconds?**
-Gramophone hides songs shorter than 60 seconds by default. You can change it in _Three dots > Settings > Behaviour_ (set the setting to 0 to show all songs).
-
-**I changed the minimum song length setting, but some songs are still missing!**
-Make sure you haven't excluded the folder in _Behaviour > Folder blacklist_.
-Then, try to reboot your phone, then wait a few minutes (this will rescan the system-wide media database that Gramophone uses to find songs).
-If it's still not visible, your system version may not support scanning this file extension: this is most commonly observed for .opus, which will only be scanned since Android 10 (pro tip: rename your .opus file to .ogg, and it will be detected on Android 6 and later).
-
-**My song isn't playing! / My song is playing, but it's completely silent, yet the volume is turned up!**
-Please note that Gramophone relies on system media codecs to make the app smaller. This means
-- int32 (32-bit) FLAC files will only work on Android 14 or later
-- FLAC files often do work even on versions prior to Android 8, but are only officially supported on Android 8 or later
-- xHE-AAC files in general will only work on Android 9 or later
-- Dolby Digital (AC-3) / Dolby Digital Plus (E-AC-3) / AC-4 requires a device that has licensed decoders for these formats
-
-There is one exception: ALAC files can be played even without the system ALAC decoder as Gramophone includes an extremely lightweight Java ALAC decoder.
-
-## Friends
-[SongSync](https://github.com/lambada10/songsync)
+- 本專案與原版 Gramophone 一樣採用 **GNU General Public License v3.0**，全文見 [LICENSE](./LICENSE)。
+- 原始程式的著作權屬於 Gramophone 的作者與貢獻者（見 [Gramophone](https://github.com/FoedusProgramme/Gramophone) 與本倉庫的 git 歷史）；本改版新增與修改的部分同樣以 GPL-3.0 釋出。
+- 原版的說明文件保留在 [readme_gramophone.md](./readme_gramophone.md)（[日本語](./readme_ja.md)）。
+- 使用的子模組：[nift4/media](https://github.com/nift4/media)（Media3 改版）、[libusb-cmake](https://github.com/libusb/libusb-cmake)、[farbot](https://github.com/hogliux/farbot)，各自依其授權。

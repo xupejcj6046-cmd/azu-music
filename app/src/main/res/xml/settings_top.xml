@@ -32,6 +32,22 @@
         android:summary="@string/settings_player_ui_summary"
         android:title="@string/settings_player_ui" />
 
+    <!-- 阿梓音樂：歌詞設定拉到第一層（原本在 播放器介面 → 歌詞，第三層） -->
+    <Preference
+        android:icon="@drawable/ic_article"
+        android:key="azu_lyrics"
+        android:layout="@layout/preference_basic"
+        android:summary="@string/azu_lyrics_summary"
+        android:title="@string/azu_lyrics_title" />
+
+    <!-- 阿梓音樂：串流伺服器 -->
+    <Preference
+        android:icon="@drawable/ic_play_arrow"
+        android:key="azu_server"
+        android:layout="@layout/preference_basic"
+        android:summary="@string/azu_server_summary"
+        android:title="@string/azu_server_title" />
+
     <Preference
         android:icon="@drawable/ic_manufacturing"
         android:key="behavior"
@@ -68,6 +84,14 @@
         android:layout="@layout/preference_basic"
         android:summary="@string/settings_experimental_settings_summary"
         android:title="@string/settings_experimental_settings" />
+
+    <!-- 阿梓音樂：回報問題 -->
+    <Preference
+        android:icon="@drawable/baseline_bug_report_24"
+        android:key="azu_report"
+        android:layout="@layout/preference_basic"
+        android:summary="@string/azu_report_summary"
+        android:title="@string/azu_report_title" />
 
     <Preference
         android:icon="@drawable/ic_info"

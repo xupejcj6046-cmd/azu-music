@@ -102,6 +102,23 @@ class GeneralSubFragment : BaseFragment(true) {
                 itemList = item.map { it?.songList }
             }
 
+            R.id.azu_work -> {
+                // 阿梓音樂：作品
+                val item = mainActivity.reader.azuWorkListFlow.map { it.find { it.id == id } }
+                title = item.map { it?.title ?: requireContext().getString(R.string.azu_unknown_work) }
+                itemList = item.map { it?.songList }
+                // 作品裡已經照 OP→ED→插入曲 排好，預設用這個順序
+                rawOrderExposed = Sorter.Type.NaturalOrder
+            }
+
+            R.id.azu_server_album -> {
+                // 阿梓音樂：伺服器專輯
+                val item = org.akanework.gramophone.azu.AzuSubsonic.albumsFlow.map { it.find { it.id == id } }
+                title = item.map { it?.title ?: requireContext().getString(R.string.unknown_album) }
+                itemList = item.map { it?.songList }
+                rawOrderExposed = Sorter.Type.NaturalOrder
+            }
+
             R.id.date -> {
                 // Dates
                 val item = mainActivity.reader.dateListFlow.map { it.find { it.id == id } }

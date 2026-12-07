@@ -1257,6 +1257,9 @@ class FullBottomSheet
                         ColorStateList.valueOf(progressColor)
                     bottomSheetPlaybackSpeedButton.iconTint =
                         ColorStateList.valueOf(progressColor)
+                    // 阿梓音樂：定時／速度旁的字跟著圖示變色
+                    bottomSheetTimerButton.setTextColor(progressColor)
+                    bottomSheetPlaybackSpeedButton.setTextColor(progressColor)
                     bottomSheetPlaylistButton.iconTint =
                         ColorStateList.valueOf(progressColor)
                     bottomSheetLyricButton.iconTint =
@@ -1382,6 +1385,9 @@ class FullBottomSheet
                 ColorStateList.valueOf(colorOnSurface)
             bottomSheetPlaybackSpeedButton.iconTint =
                 ColorStateList.valueOf(colorOnSurface)
+            // 阿梓音樂：定時／速度旁的字跟著圖示變色
+            bottomSheetTimerButton.setTextColor(colorOnSurface)
+            bottomSheetPlaybackSpeedButton.setTextColor(colorOnSurface)
             bottomSheetPlaylistButton.iconTint =
                 ColorStateList.valueOf(colorOnSurface)
             bottomSheetShuffleButton.iconTint =
@@ -1430,7 +1436,8 @@ class FullBottomSheet
             bottomSheetFullCover.dispose()
             bottomSheetFullCover.loadNoPlaceholder(mediaItem?.mediaMetadata?.artworkUri) {
                 scale(Scale.FILL)
-                error(R.drawable.ic_default_cover)
+                // 阿梓音樂：沒封面用歌名第一個字＋底色
+                error(org.akanework.gramophone.azu.AzuLetterCover(mediaItem?.mediaMetadata?.title?.toString()))
             }
             if (DynamicColors.isDynamicColorAvailable() &&
                 prefs.getBooleanStrict("content_based_color", true)

@@ -28,16 +28,22 @@
         app:layout_constraintVertical_bias="0.0"
         app:tooltipText="@string/expand_less" />
 
+    <!-- 阿梓音樂：圖示旁加字（定時／速度），使用者看不懂鬧鐘和儀表圖示 -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/playback_speed"
-        android:layout_width="52dp"
+        android:layout_width="wrap_content"
+        android:minWidth="52dp"
+        android:paddingHorizontal="12dp"
+        android:text="@string/azu_speed_short"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="13sp"
         android:layout_height="52dp"
         android:layout_marginStart="24dp"
         android:background="@drawable/rp_buttons"
         android:contentDescription="@string/playback_speed"
         app:icon="@drawable/ic_speed"
         app:iconGravity="textStart"
-        app:iconPadding="0dp"
+        app:iconPadding="4dp"
         app:iconSize="24dp"
         app:iconTint="?attr/colorOnSurface"
         app:layout_constraintEnd_toEndOf="parent"
@@ -46,9 +52,15 @@
         app:layout_constraintVertical_bias="0.0"
         app:tooltipText="@string/playback_speed" />
 
+    <!-- 阿梓音樂：圖示旁加字（定時／速度），使用者看不懂鬧鐘和儀表圖示 -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/timer"
-        android:layout_width="52dp"
+        android:layout_width="wrap_content"
+        android:minWidth="52dp"
+        android:paddingHorizontal="12dp"
+        android:text="@string/azu_timer_short"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="13sp"
         android:layout_height="52dp"
         android:layout_marginStart="24dp"
         android:background="@drawable/rp_buttons"
@@ -58,7 +70,7 @@
         app:toggleCheckedStateOnClick="false"
         app:icon="@drawable/sl_check_timer"
         app:iconGravity="textStart"
-        app:iconPadding="0dp"
+        app:iconPadding="4dp"
         app:iconSize="24dp"
         app:iconTint="?attr/colorOnSurface"
         app:layout_constraintEnd_toEndOf="parent"

@@ -25,8 +25,14 @@ import java.io.File
 class Sorter<T>(
     val sortingHelper: Helper<T>,
     private val naturalOrderHelper: NaturalOrderHelper<T>?,
-    private val rawOrderExposed: Type? = null
+    rawOrderExposed: Type? = null
 ) {
+    // 阿梓音樂：系統音樂資料庫給的「標題順序」（COLLATE UNICODE）跟著手機語言走，手機設中文時是
+    // 「漢字→英文→假名」，也不認得修好的亂碼歌名；所以標題排序不沿用它，一律用 App 的日文排序重排。
+    private val rawOrderExposed: Type? = rawOrderExposed?.takeUnless {
+        it == Type.ByTitleAscending || it == Type.ByTitleDescending
+    }
+
 
     abstract class Helper<T>(typesSupported: Set<Type>) {
         init {

@@ -55,6 +55,8 @@ class LibraryTreeLoader(
         return tabs.takeWhile { it != null }
             .filterNotNull()
             .filter { it != ViewPager2Adapter.Companion.Tab.FileSystem }
+            .filter { it != ViewPager2Adapter.Companion.Tab.Works && it != ViewPager2Adapter.Companion.Tab.Server } // 阿梓音樂：作品、伺服器分頁先不給 Android Auto
+            .filter { it != ViewPager2Adapter.Companion.Tab.Home } // 阿梓音樂 azu6：首頁也不給 Android Auto
     }
 
     private fun getCategoryItem(id: String): MediaItem? {
@@ -235,6 +237,9 @@ class LibraryTreeLoader(
         ViewPager2Adapter.Companion.Tab.Folders -> "folders"
         ViewPager2Adapter.Companion.Tab.Playlist -> "playlists"
         ViewPager2Adapter.Companion.Tab.FileSystem -> "detailed_folders"
+        ViewPager2Adapter.Companion.Tab.Works -> "azu_works"
+        ViewPager2Adapter.Companion.Tab.Server -> "azu_server"
+        ViewPager2Adapter.Companion.Tab.Home -> "azu_home"
     }
 
     fun getItem(mediaId: String): ListenableFuture<LibraryResult<MediaItem>> = scope.future(Dispatchers.Default) {
@@ -345,6 +350,10 @@ class LibraryTreeLoader(
         for (item in mediaItems) {
             if (item.localConfiguration != null) {
                 resultList.add(item)
+                continue
+            }
+            if (item.mediaId.startsWith(org.akanework.gramophone.azu.AzuSubsonic.MEDIA_ID_PREFIX)) {
+                org.akanework.gramophone.azu.AzuSubsonic.findSong(item.mediaId)?.let { resultList.add(it) }
                 continue
             }
 

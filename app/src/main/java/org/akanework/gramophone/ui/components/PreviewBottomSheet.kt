@@ -19,6 +19,9 @@ package org.akanework.gramophone.ui.components
 
 import android.content.Context
 import android.util.AttributeSet
+import android.view.MotionEvent
+import android.view.VelocityTracker
+import android.view.ViewConfiguration
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
@@ -41,6 +44,7 @@ import org.akanework.gramophone.R
 import org.akanework.gramophone.logic.playOrPause
 import org.akanework.gramophone.logic.startAnimation
 import org.akanework.gramophone.ui.MainActivity
+import kotlin.math.abs
 
 class PreviewBottomSheet(
     context: Context,
@@ -58,6 +62,15 @@ class PreviewBottomSheet(
     private val bottomSheetPreviewSubtitle: TextView
     private val bottomSheetPreviewControllerButton: MaterialButton
     private val bottomSheetPreviewNextButton: MaterialButton
+
+    // 阿梓音樂：迷你播放列左右滑切歌（往左＝下一首、往右＝上一首），點一下仍然打開播放畫面、
+    // 往上滑仍交給 BottomSheetBehavior 展開。
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private val minFling = ViewConfiguration.get(context).scaledMinimumFlingVelocity
+    private var downX = 0f
+    private var downY = 0f
+    private var swiping = false
+    private var velocityTracker: VelocityTracker? = null
 
     constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) :
             this(context, attrs, defStyleAttr, 0)
@@ -91,6 +104,101 @@ class PreviewBottomSheet(
         }
     }
 
+    // 阿梓音樂：判斷是不是「橫向」滑動（橫向位移超過觸控門檻，且明顯大於直向）
+    private fun isHorizontalSwipe(ev: MotionEvent): Boolean {
+        val dx = ev.rawX - downX
+        val dy = ev.rawY - downY
+        return abs(dx) > touchSlop && abs(dx) > abs(dy) * 1.5f
+    }
+
+    private fun startSwipe() {
+        swiping = true
+        // 不讓外層（BottomSheetBehavior）把這次手勢當成往上拉
+        parent?.requestDisallowInterceptTouchEvent(true)
+    }
+
+    override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = ev.rawX
+                downY = ev.rawY
+                swiping = false
+                velocityTracker?.recycle()
+                velocityTracker = VelocityTracker.obtain().also { it.addMovement(ev) }
+            }
+            MotionEvent.ACTION_MOVE -> {
+                velocityTracker?.addMovement(ev)
+                // 從播放／下一首按鈕上開始滑也要能切歌：攔下來，按鈕會收到取消
+                if (!swiping && isHorizontalSwipe(ev)) {
+                    startSwipe()
+                    return true
+                }
+            }
+        }
+        return swiping
+    }
+
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = ev.rawX
+                downY = ev.rawY
+                swiping = false
+                velocityTracker?.recycle()
+                velocityTracker = VelocityTracker.obtain().also { it.addMovement(ev) }
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                velocityTracker?.addMovement(ev)
+                if (!swiping && isHorizontalSwipe(ev)) startSwipe()
+                if (swiping) {
+                    val dx = ev.rawX - downX
+                    translationX = dx * 0.6f
+                    alpha = (1f - abs(dx) / width.coerceAtLeast(1)).coerceIn(0.4f, 1f)
+                }
+                return true
+            }
+            MotionEvent.ACTION_UP -> {
+                velocityTracker?.addMovement(ev)
+                velocityTracker?.computeCurrentVelocity(1000)
+                val vx = velocityTracker?.xVelocity ?: 0f
+                velocityTracker?.recycle()
+                velocityTracker = null
+                val dx = ev.rawX - downX
+                if (swiping) {
+                    swiping = false
+                    val farEnough = abs(dx) > width * 0.25f
+                    val flung = abs(vx) > minFling * 4 && vx * dx > 0
+                    if (farEnough || flung) {
+                        ViewCompat.performHapticFeedback(this, HapticFeedbackConstantsCompat.CONTEXT_CLICK)
+                        val p = instance
+                        if (dx < 0) {
+                            p?.seekToNextMediaItem()
+                        } else if (p != null) {
+                            if (p.hasPreviousMediaItem()) p.seekToPreviousMediaItem() else p.seekTo(0)
+                        }
+                    }
+                    animate().translationX(0f).alpha(1f).setDuration(180).start()
+                } else if (abs(dx) < touchSlop && abs(ev.rawY - downY) < touchSlop) {
+                    // 點一下：照舊打開全螢幕播放器（由外層 PlayerBottomSheet 處理）
+                    (parent as? android.view.View)?.performClick()
+                }
+                return true
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                velocityTracker?.recycle()
+                velocityTracker = null
+                if (swiping) {
+                    swiping = false
+                    animate().translationX(0f).alpha(1f).setDuration(180).start()
+                }
+                return true
+            }
+        }
+        return super.onTouchEvent(ev)
+    }
+
     override fun onIsPlayingChanged(isPlaying: Boolean) {
         onPlaybackStateChanged(instance?.playbackState ?: Player.STATE_IDLE)
     }
@@ -120,7 +228,8 @@ class PreviewBottomSheet(
             bottomSheetPreviewCover.loadNoPlaceholder(mediaItem?.mediaMetadata?.artworkUri) {
                 // do not react to onStart() which sets placeholder
                 scale(Scale.FILL)
-                error(R.drawable.ic_default_cover)
+                // 阿梓音樂：沒封面用歌名第一個字＋底色
+                error(org.akanework.gramophone.azu.AzuLetterCover(mediaItem?.mediaMetadata?.title?.toString()))
             }
             bottomSheetPreviewTitle.text = mediaItem?.mediaMetadata?.title
             bottomSheetPreviewSubtitle.text =

@@ -19,4 +19,9 @@ object LibraryAdapterTypes {
     const val FOLDERS_DETAILED = 15
     const val EDIT = 16
     const val CURRENT_QUEUE = 17
+    // 阿梓音樂：作品分頁（用大數字避免跟上游以後新增的撞號）
+    const val AZU_WORK = 100
+    const val AZU_WORK_SONGS = 101
+    const val AZU_SERVER = 102
+    const val AZU_SERVER_SONGS = 103
 }

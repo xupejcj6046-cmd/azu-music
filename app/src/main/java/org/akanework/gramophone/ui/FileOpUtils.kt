@@ -28,6 +28,14 @@ fun getAdapterType(adapter: AdapterFragment.BaseInterface<*>) =
             LibraryAdapterTypes.GENRE
         }
 
+        adapter is org.akanework.gramophone.azu.AzuWorkAdapter -> {
+            LibraryAdapterTypes.AZU_WORK
+        }
+
+        adapter is org.akanework.gramophone.azu.AzuServerAdapter -> {
+            LibraryAdapterTypes.AZU_SERVER
+        }
+
         adapter is PlaylistAdapter -> {
             LibraryAdapterTypes.PLAYLIST
         }
@@ -50,6 +58,14 @@ fun getAdapterType(adapter: AdapterFragment.BaseInterface<*>) =
 
         adapter is SongAdapter && adapter.isSubFragment == R.id.genre -> {
             LibraryAdapterTypes.GENRE_SONGS
+        }
+
+        adapter is SongAdapter && adapter.isSubFragment == R.id.azu_work -> {
+            LibraryAdapterTypes.AZU_WORK_SONGS
+        }
+
+        adapter is SongAdapter && adapter.isSubFragment == R.id.azu_server_album -> {
+            LibraryAdapterTypes.AZU_SERVER_SONGS
         }
 
         adapter is SongAdapter && adapter.isSubFragment == R.id.date -> {

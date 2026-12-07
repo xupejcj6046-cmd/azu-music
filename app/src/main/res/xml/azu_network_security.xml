@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 阿梓音樂：自架的 Navidrome／Subsonic 常在區網用 http（例如 http://192.168.1.10:4533），
+     網址由使用者自己輸入、事先不知道，所以允許明文連線。LRCLIB 等外部服務仍走 https。 -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

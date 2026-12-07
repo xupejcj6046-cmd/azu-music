@@ -44,6 +44,8 @@ import org.akanework.gramophone.logic.gramophoneApplication
 import org.akanework.gramophone.logic.requireMediaStoreId
 import org.akanework.gramophone.logic.setMediaItemsSeamlessly
 import org.akanework.gramophone.logic.ui.MyRecyclerView
+import org.akanework.gramophone.ui.MainActivity
+import androidx.recyclerview.widget.RecyclerView
 import org.akanework.gramophone.ui.MediaControllerViewModel
 import org.akanework.gramophone.ui.SongPickerActivity
 import org.akanework.gramophone.ui.components.NowPlayingDrawable
@@ -97,6 +99,19 @@ class SongAdapter(
     }
 
     fun getSongList() = list?.second ?: emptyList()
+
+    // 阿梓音樂：歌曲左右滑加佇列、長按多選（選歌畫面和格狀排列不啟用）
+    private val azuGesturesEnabled
+        get() = isSubFragment != R.id.songs && context is MainActivity &&
+                (layoutType == LayoutType.LIST || layoutType == LayoutType.COMPACT_LIST)
+    val azuSelection by lazy {
+        org.akanework.gramophone.azu.AzuSongSelection(mainActivity, { getSongList() }) { pos ->
+            if (pos == null) notifyItemRangeChanged(0, itemCount) else notifyItemChanged(pos)
+        }
+    }
+    private var azuTouchHelper: androidx.recyclerview.widget.ItemTouchHelper? = null
+    private var azuTouchGuard: androidx.recyclerview.widget.RecyclerView.OnItemTouchListener? = null
+    private var azuGuardOwner: MyRecyclerView? = null
 
     fun getActivity() = mainActivity
 
@@ -171,6 +186,22 @@ class SongAdapter(
 
     override fun onAttachedToRecyclerView(recyclerView: MyRecyclerView) {
         super.onAttachedToRecyclerView(recyclerView)
+        if (isSubFragment != R.id.songs && context is MainActivity) {
+            // 可能被重複呼叫（MyRecyclerView 進出畫面也會叫），先拆掉舊的，免得掛兩份
+            azuTouchHelper?.attachToRecyclerView(null)
+            azuTouchGuard?.let { azuGuardOwner?.removeOnItemTouchListener(it) }
+            azuGuardOwner = recyclerView
+            val cb = org.akanework.gramophone.azu.AzuSongSwipeCallback(
+                mainActivity,
+                ownsHolder = { it is ViewHolder && it.bindingAdapter === this },
+                itemAt = { getSongList().getOrNull(it) },
+                enabled = { azuGesturesEnabled && !azuSelection.active },
+            )
+            azuTouchHelper = androidx.recyclerview.widget.ItemTouchHelper(cb).also {
+                it.attachToRecyclerView(recyclerView)
+            }
+            azuTouchGuard = cb.touchGuard().also { recyclerView.addOnItemTouchListener(it) }
+        }
         if (folder) {
             prefs.registerOnSharedPreferenceChangeListener(this)
             showFileNames = prefs.getBooleanStrict("show_file_names", true)
@@ -179,6 +210,12 @@ class SongAdapter(
 
     override fun onDetachedFromRecyclerView(recyclerView: MyRecyclerView) {
         super.onDetachedFromRecyclerView(recyclerView)
+        azuTouchHelper?.attachToRecyclerView(null)
+        azuTouchHelper = null
+        azuTouchGuard?.let { recyclerView.removeOnItemTouchListener(it) }
+        azuTouchGuard = null
+        azuGuardOwner = null
+        if (context is MainActivity) azuSelection.finish()
         if (folder)
             prefs.unregisterOnSharedPreferenceChangeListener(this)
     }
@@ -209,6 +246,27 @@ class SongAdapter(
         return "null"
     }
 
+    // 阿梓音樂：動畫歌在歌手前面加「OP1・」這類小標（算一次就記住）
+    private val azuTagCache = HashMap<String, String>()
+
+    override fun subTitleOf(item: MediaItem): String {
+        val base = super.subTitleOf(item)
+        val tag = azuTagCache.getOrPut(item.mediaId) {
+            org.akanework.gramophone.azu.AzuWorks.workOf(item)?.let { w ->
+                w.kind.label + (w.number?.toString() ?: "")
+            } ?: ""
+        }
+        return if (tag.isEmpty()) base else "$tag・$base"
+    }
+
+    private fun azuFormatDuration(ms: Long): String {
+        val total = ms / 1000
+        val h = total / 3600
+        val m = (total % 3600) / 60
+        val sec = total % 60
+        return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
+    }
+
     override fun titleOf(item: MediaItem): String? {
         return if (showFileNames) item.getFile()?.name else super.titleOf(item)
     }
@@ -216,6 +274,11 @@ class SongAdapter(
     override fun onClick(item: MediaItem, position: Int) {
         if (isSubFragment == R.id.songs) {
             (context as SongPickerActivity).onSelected(item)
+            return
+        }
+        // 阿梓音樂：多選中點一下＝選取／取消
+        if (azuSelection.active) {
+            azuSelection.toggle(position)
             return
         }
         val mediaController = mainActivity.getPlayer()
@@ -238,6 +301,12 @@ class SongAdapter(
 
     override fun onMenu(item: MediaItem, popupMenu: PopupMenu) {
         popupMenu.inflate(R.menu.more_menu)
+        // 阿梓音樂：伺服器（Subsonic）的歌不是手機裡的檔案，只留「下一首播放」「加入佇列」。
+        // 刪除／詳細資料／前往專輯等都只認得 MediaStore；分享會把含登入代碼的網址傳出去。
+        if (item.mediaId.startsWith(org.akanework.gramophone.azu.AzuSubsonic.MEDIA_ID_PREFIX)) {
+            for (id in listOf(R.id.album, R.id.artist, R.id.rename, R.id.details, R.id.delete, R.id.share, R.id.add_to_playlist))
+                popupMenu.menu.removeItem(id)
+        }
 
         popupMenu.setOnMenuItemClickListener { it1 ->
             when (it1.itemId) {
@@ -357,6 +426,22 @@ class SongAdapter(
             }
         } else {
             super.onBindViewHolder(holder, position, payloads)
+            // 阿梓音樂：長按多選（格狀排列保留上游的長按選單）
+            if (azuGesturesEnabled) {
+                azuSelection.bind(holder, getSongList()[position])
+                holder.itemView.setOnLongClickListener {
+                    val pos = holder.bindingAdapterPosition
+                    pos != RecyclerView.NO_POSITION && azuSelection.onLongPress(pos)
+                }
+            }
+            // 阿梓音樂：右邊顯示時長
+            val ms = getSongList()[position].mediaMetadata.durationMs
+            holder.azuDuration?.let {
+                if (ms != null && ms > 0) {
+                    it.text = azuFormatDuration(ms)
+                    it.visibility = View.VISIBLE
+                }
+            }
             if (currentMediaItem == null || getSongList()[position].mediaId != currentMediaItem)
                 return
         }

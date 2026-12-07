@@ -37,6 +37,7 @@ import coil3.dispose
 import coil3.load
 import coil3.request.crossfade
 import coil3.request.error
+import coil3.request.placeholder
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.akanework.gramophone.R
@@ -69,10 +70,19 @@ abstract class EditSongAdapter(
             item.mediaMetadata.durationMs?.convertDurationToTimeStamp(),
             item.mediaMetadata.artist ?: context.getString(R.string.unknown_artist)
         ) else item.mediaMetadata.artist ?: context.getString(R.string.unknown_artist)
+        // 阿梓音樂：佇列和編輯播放清單也用「歌名第一個字＋底色」當沒封面時的圖
+        //（「檔案不見了」的特殊圖示照舊）
+        val fallback = getCoverFallback(position)
         holder.songCover.load(item.mediaMetadata.artworkUri) {
-            placeholderScaleToFit(getCoverFallback(position))
+            if (fallback == R.drawable.ic_default_cover) {
+                val azuCover = org.akanework.gramophone.azu.AzuLetterCover(item.mediaMetadata.title?.toString())
+                placeholder(azuCover)
+                error(azuCover)
+            } else {
+                placeholderScaleToFit(fallback)
+                error(fallback)
+            }
             crossfade(true)
-            error(getCoverFallback(position))
         }
         holder.closeButton.setOnClickListener { v ->
             ViewCompat.performHapticFeedback(v, HapticFeedbackConstantsCompat.CONTEXT_CLICK)

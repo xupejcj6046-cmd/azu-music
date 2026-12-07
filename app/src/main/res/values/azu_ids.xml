@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="azu_works" type="id" />
+    <item name="azu_work" type="id" />
+    <item name="azu_server" type="id" />
+    <item name="azu_server_album" type="id" />
+    <!-- azu6 -->
+    <item name="azu_home" type="id" />
+    <item name="azu_tag_bg" type="id" />
+</resources>

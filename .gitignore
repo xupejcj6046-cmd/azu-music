@@ -10,3 +10,10 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# 阿梓音樂簽章鑰匙
+*.jks
+# 阿梓音樂：實機測試包（APK、截圖、測試音樂）不進版本控制
+/實機測試包/
+# 阿梓音樂：簽章備份等壓縮檔不進 git
+*.zip

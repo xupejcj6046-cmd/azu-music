@@ -77,6 +77,11 @@
             android:title="@string/sort_by_file_path"
             app:showAsAction="never" />
     </group>
+    <!-- 阿梓音樂：不常用的排序先藏起來，按這個才全部列出 -->
+    <item
+        android:id="@+id/azu_more_sorts"
+        android:orderInCategory="980"
+        android:title="@string/azu_sort_more" />
     <item
         android:id="@+id/reverse_order"
         android:checkable="true"

@@ -19,6 +19,7 @@ package org.akanework.gramophone.logic.comparators
 
 import java.math.BigInteger
 import java.text.Collator
+import org.akanework.gramophone.azu.AzuText
 import java.util.Locale
 import java.util.Objects
 
@@ -194,7 +195,12 @@ class AlphaNumericComparator : Comparator<String?> {
         return BigInteger(s1).compareTo(BigInteger(s2))
     }
 
-    private fun compareCollatedStrings(s1: String, s2: String): Int {
-        return collator.compare(s1, s2)
-    }
+    // 阿梓音樂：一律用日文排序，不跟手機語言。手機設中文時系統排序是「漢字→英文→假名」，
+    // 日文歌名看起來不像五十音；日文排序是「數字→英文→假名（五十音）→漢字」，
+    // 漢字照 JIS 第一水準的順序，大致等於音讀的五十音。片假名先轉平假名，ア和あ才會排在一起。
+    // 全部只用同一個排序器，比較結果才前後一致（混用兩種排序器可能讓排序出錯）。
+    private val jaCollator: Collator = Collator.getInstance(Locale.JAPANESE)
+
+    private fun compareCollatedStrings(s1: String, s2: String): Int =
+        jaCollator.compare(AzuText.kataToHira(s1), AzuText.kataToHira(s2))
 }

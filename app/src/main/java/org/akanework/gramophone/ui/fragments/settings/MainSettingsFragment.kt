@@ -18,6 +18,7 @@
 package org.akanework.gramophone.ui.fragments.settings
 
 import android.os.Bundle
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import org.akanework.gramophone.R
 import org.akanework.gramophone.ui.fragments.BasePreferenceFragment
@@ -40,6 +41,18 @@ class MainSettingsFragment : BasePreferenceFragment() {
 
             "behavior" -> {
                 startActivity(BehaviorSettingsActivity::class.java)
+            }
+
+            "azu_lyrics" -> {
+                startActivity(LyricSettingsActivity::class.java)
+            }
+
+            "azu_server" -> {
+                org.akanework.gramophone.azu.AzuServerDialog.show(requireContext(), lifecycleScope)
+            }
+
+            "azu_report" -> {
+                org.akanework.gramophone.azu.AzuReport.showEditor(requireActivity())
             }
 
             "about" -> {

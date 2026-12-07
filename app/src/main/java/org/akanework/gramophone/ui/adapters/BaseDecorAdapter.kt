@@ -48,6 +48,15 @@ open class BaseDecorAdapter<T : AdapterFragment.BaseInterface<*>>(
     private val dpHeight = context.resources.getDimensionPixelSize(R.dimen.decor_height)
     private var recyclerView: MyRecyclerView? = null
     private var prefs = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
+    private var azuShowAllSorts = false
+
+    private companion object {
+        /** 阿梓音樂：先藏起來的排序（一般人很少用、字面也難懂） */
+        val AZU_ADVANCED_SORTS = setOf(
+            R.id.artist_year, R.id.album_artist, R.id.album_artist_year,
+            R.id.album_year, R.id.mod_date, R.id.file_path
+        )
+    }
     var jumpUpPos: (() -> Int)? = null
     var jumpDownPos: (() -> Int)? = null
     var offsetPos: (() -> Int)? = null
@@ -103,6 +112,18 @@ open class BaseDecorAdapter<T : AdapterFragment.BaseInterface<*>>(
             buttonMap.forEach {
                 popupMenu.menu.findItem(it.key).isVisible = adapter.sortTypes.contains(it.value)
             }
+            // 阿梓音樂：不常用的排序先藏起來（目前正在用的那個除外），按「更多排序方式…」才全部列出
+            val azuCurrent = adapter.sortType.value
+            var azuHidden = 0
+            if (!azuShowAllSorts) buttonMap.forEach {
+                if (it.key in AZU_ADVANCED_SORTS && popupMenu.menu.findItem(it.key).isVisible &&
+                    it.value != azuCurrent && Sorter.Type.inverse(it.value) != azuCurrent) {
+                    popupMenu.menu.findItem(it.key).isVisible = false
+                    azuHidden++
+                }
+            }
+            azuShowAllSorts = false
+            popupMenu.menu.findItem(R.id.azu_more_sorts).isVisible = azuHidden > 0
             layoutMap.forEach {
                 popupMenu.menu.findItem(it.key).isVisible = adapter.canChangeLayout
             }
@@ -171,6 +192,12 @@ open class BaseDecorAdapter<T : AdapterFragment.BaseInterface<*>>(
                                 )
                             }
                         }
+                        true
+                    }
+
+                    R.id.azu_more_sorts -> {
+                        azuShowAllSorts = true
+                        view.post { view.performClick() } // 選單關掉後重新打開，這次全部列出
                         true
                     }
 

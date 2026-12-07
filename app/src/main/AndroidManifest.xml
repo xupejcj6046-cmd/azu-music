@@ -39,10 +39,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
         android:minSdkVersion="34" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- Remove ExoPlayer permission as we don't network playback -->
-    <uses-permission
-        android:name="android.permission.ACCESS_NETWORK_STATE"
-        tools:node="remove" />
+    <!-- 阿梓音樂：抓歌詞（LRCLIB）和串流（Navidrome／Subsonic）要上網；判斷是不是 Wi-Fi 要看網路狀態 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Bluetooth device information -->
     <uses-permission android:name="android.permission.BLUETOOTH"
         android:maxSdkVersion="30" />
@@ -61,6 +60,7 @@
         android:resizeableActivity="true"
         android:supportsRtl="true"
         android:largeHeap="true"
+        android:networkSecurityConfig="@xml/azu_network_security"
         android:theme="@style/Theme.Gramophone"
         android:windowSoftInputMode="adjustResize"
         tools:targetApi="upside_down_cake">

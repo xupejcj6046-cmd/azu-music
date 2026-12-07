@@ -17,6 +17,9 @@
 
 package uk.akane.libphonograph.reader
 
+import org.akanework.gramophone.azu.AzuArtists
+import org.akanework.gramophone.azu.AzuText
+
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
@@ -326,15 +329,15 @@ internal object Reader {
                 // We need to add blacklisted songs to idMap as they can be referenced by playlist
                 if (skip && idMap == null && pathMap == null) continue
                 val id = it.getLong(idColumn)
-                val title = it.getString(titleColumn) ?: path ?: it.getString(fileName)!!
+                val title = AzuText.fixMojibake(it.getString(titleColumn)) ?: path ?: it.getString(fileName)!!
                 val artist: String?
                 val hasNoMetadata: Boolean
                 it.getStringOrNullIfThrow(artistColumn).let {
                     hasNoMetadata = it == MediaStore.UNKNOWN_STRING || it == null
-                    artist = if (hasNoMetadata) null else it
+                    artist = if (hasNoMetadata) null else AzuText.fixMojibake(it)
                 }
-                val album = it.getStringOrNullIfThrow(albumColumn)
-                val albumArtist = it.getStringOrNullIfThrow(albumArtistColumn)
+                val album = AzuText.fixMojibake(it.getStringOrNullIfThrow(albumColumn))
+                val albumArtist = AzuText.fixMojibake(it.getStringOrNullIfThrow(albumArtistColumn))
                 val year = it.getIntOrNullIfThrow(yearColumn).let { v -> if (v == 0) null else v }
                 val albumId = it.getLongOrNullIfThrow(albumIdColumn)
                 val artistId = it.getLongOrNullIfThrow(artistIdColumn)
@@ -345,10 +348,10 @@ internal object Reader {
                     cdTrackNumberColumn?.let { col -> it.getStringOrNullIfThrow(col) }
                 val compilation = compilationColumn?.let { col -> it.getStringOrNullIfThrow(col) }
                 val dateTaken = dateTakenColumn?.let { col -> it.getStringOrNullIfThrow(col) }
-                val composer = composerColumn?.let { col -> it.getStringOrNullIfThrow(col) }
+                val composer = AzuText.fixMojibake(composerColumn?.let { col -> it.getStringOrNullIfThrow(col) })
                 val writer = writerColumn?.let { col -> it.getStringOrNullIfThrow(col) }
                 val author = authorColumn?.let { col -> it.getStringOrNullIfThrow(col) }
-                val genre = genreColumn?.let { col -> it.getStringOrNullIfThrow(col) }
+                val genre = AzuText.fixMojibake(genreColumn?.let { col -> it.getStringOrNullIfThrow(col) })
                 val addDate = it.getLongOrNullIfThrow(addDateColumn)
                 val modifiedDate = it.getLongOrNullIfThrow(modifiedDateColumn)
                 val dateTakenParsed = if (hasImprovedMediaStore()) {
@@ -398,6 +401,12 @@ internal object Reader {
                     trackNumber %= 1000
                 }
 
+                // 阿梓音樂：多位歌手／角色（CV：聲優）拆開，每位各自一個歌手項目。
+                // 歌手 id 一律用名字算（不用 MediaStore 的），拆開的和沒拆的同名歌手才會合在一起。
+                val azuNames = AzuArtists.split(artist)
+                val azuArtistIds = azuNames.map { n -> azuArtistId(n) }
+                val effectiveArtistId = azuArtistIds.firstOrNull() ?: artistId
+
                 // Build our mediaItem.
                 val song = MediaItem.Builder()
                     .setUri(ContentUris.withAppendedId(
@@ -429,8 +438,8 @@ internal object Reader {
                             .setReleaseYear(year)
                             .setUserRating(HeartRating(false))
                             .setExtras(Bundle().apply {
-                                if (artistId != null) {
-                                    putLong(EXTRA_ARTIST_ID, artistId)
+                                if (effectiveArtistId != null) {
+                                    putLong(EXTRA_ARTIST_ID, effectiveArtistId)
                                 }
                                 if (albumId != null) {
                                     putLong(EXTRA_ALBUM_ID, albumId)
@@ -454,10 +463,20 @@ internal object Reader {
                 // Now that the song can be found by playlists, do NOT register other metadata.
                 if (skip) continue
                 songs.add(song)
-                (artistMap?.getOrPut(artistId) {
-                    Artist(artistId, artist, mutableListOf(), mutableListOf())
-                }?.songList as MutableList?)?.add(song)
-                artistCacheMap?.putIfAbsentSupport(artist, artistId)
+                if (azuNames.isEmpty()) {
+                    (artistMap?.getOrPut(artistId) {
+                        Artist(artistId, artist, mutableListOf(), mutableListOf())
+                    }?.songList as MutableList?)?.add(song)
+                } else {
+                    azuNames.forEachIndexed { i, n ->
+                        val aid = azuArtistIds[i]
+                        (artistMap?.getOrPut(aid) {
+                            Artist(aid, n, mutableListOf(), mutableListOf())
+                        }?.songList as MutableList?)?.add(song)
+                        artistCacheMap?.putIfAbsentSupport(n, aid)
+                    }
+                }
+                artistCacheMap?.putIfAbsentSupport(artist, effectiveArtistId)
                 albumMap?.getOrPut(albumId) {
                     // in enhanced cover loading case, cover uri is changed later using coverCache
                     MiscUtils.AlbumImpl(
@@ -981,3 +1000,6 @@ internal object Reader {
         return Pair(playlists, foundPlaylistContent)
     }
 }
+
+// 阿梓音樂：用名字算歌手 id（同名就同一位）
+internal fun azuArtistId(name: String): Long = ("azuArtist:" + name).hashCode().toLong()

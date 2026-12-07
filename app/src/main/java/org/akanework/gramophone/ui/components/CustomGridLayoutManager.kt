@@ -91,6 +91,11 @@ class CustomGridLayoutManager(
                             spanCount
                         }
 
+                        // 阿梓音樂 azu6：首頁每排佔滿整行
+                        is org.akanework.gramophone.azu.AzuHomeAdapter -> {
+                            spanCount
+                        }
+
                         is BaseAdapter<*> -> {
                             adapter.getSpanSize()
                         }
@@ -109,6 +114,10 @@ class CustomGridLayoutManager(
                         }
 
                         is DetailedFolderAdapter.FolderCardAdapter -> {
+                            0
+                        }
+
+                        is org.akanework.gramophone.azu.AzuHomeAdapter -> {
                             0
                         }
 

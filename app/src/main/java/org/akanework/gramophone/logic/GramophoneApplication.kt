@@ -20,7 +20,6 @@ package org.akanework.gramophone.logic
 import android.annotation.SuppressLint
 import android.app.Application
 import android.app.NotificationManager
-import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.Debug
@@ -53,7 +52,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.akanework.gramophone.BuildConfig
 import org.akanework.gramophone.R
-import org.akanework.gramophone.logic.ui.BugHandlerActivity
 import org.akanework.gramophone.logic.utils.CoilArtPipeline
 import org.akanework.gramophone.ui.LyricWidgetProvider
 import org.lsposed.hiddenapibypass.HiddenApiBypass
@@ -114,6 +112,8 @@ class GramophoneApplication : Application(), SingletonImageLoader.Factory,
 
     override fun onCreate() {
         super.onCreate()
+        // 阿梓音樂：有設定串流伺服器的話，啟動時在背景讀一次伺服器曲庫（沒設定就什麼都不做）
+        org.akanework.gramophone.azu.AzuSubsonic.refresh(this)
         // disk read and write on first launch, but unavoidable as threads would race setDefaultNightMode
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
         val themeMode = prefs.getString("theme_mode", "0")
@@ -383,11 +383,8 @@ class GramophoneApplication : Application(), SingletonImageLoader.Factory,
         val exceptionMessage = Log.getThrowableString(e)
         val threadName = Thread.currentThread().name
         Log.e(TAG, "Error on thread $threadName:\n $exceptionMessage")
-        val intent = Intent(this, BugHandlerActivity::class.java)
-        intent.putExtra("exception_message", exceptionMessage)
-        intent.putExtra("thread", threadName)
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        startActivity(intent)
+        // 阿梓音樂：不當場跳錯誤頁、不上傳；只把紀錄存在手機，下次開 App 再問使用者要不要傳（預設不傳）
+        org.akanework.gramophone.azu.AzuReport.saveCrash(this, threadName, exceptionMessage)
         exitProcess(10)
     }
 

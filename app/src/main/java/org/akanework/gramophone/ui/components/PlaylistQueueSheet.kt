@@ -117,6 +117,9 @@ class PlaylistQueueSheet(
         touchHelper.attachToRecyclerView(recyclerView)
         recyclerView.layoutManager = LinearLayoutManager(context)
         recyclerView.adapter = playlistAdapter
+        // 阿梓音樂：佇列標出「正在播放」「接下來播放」
+        recyclerView.addItemDecoration(
+            org.akanework.gramophone.azu.AzuQueueHeaderDecoration { playlistAdapter.currentMediaItemIndex })
         recyclerView.fastScroll(null, null)
 
         durationView = Chronometer(context)
@@ -255,6 +258,8 @@ class PlaylistQueueSheet(
                     if (value != null) {
                         notifyItemChanged(value, true)
                     }
+                    // 阿梓音樂：「正在播放／接下來播放」標題跟著移動
+                    recyclerView.invalidateItemDecorations()
                 }
             }
         var currentIsPlaying: Boolean? = null

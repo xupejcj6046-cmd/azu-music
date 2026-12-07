@@ -125,6 +125,8 @@ import org.akanework.gramophone.logic.utils.CircularShuffleOrder
 import org.akanework.gramophone.logic.utils.Flags
 import org.akanework.gramophone.logic.utils.LastPlayedManager
 import org.akanework.gramophone.logic.utils.LrcUtils.LrcParserOptions
+import org.akanework.gramophone.azu.AzuLyricsFetcher
+import org.akanework.gramophone.logic.utils.LrcUtils
 import org.akanework.gramophone.logic.utils.LrcUtils.extractAndParseLyrics
 import org.akanework.gramophone.logic.utils.LrcUtils.loadAndParseLyricsFile
 import org.akanework.gramophone.logic.utils.MediaItemList
@@ -179,6 +181,8 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
         const val SERVICE_QUERY_TIMER = "query_timer"
         const val SERVICE_GET_AUDIO_FORMAT = "get_audio_format"
         const val SERVICE_GET_LYRICS = "get_lyrics"
+        // 阿梓音樂：歌詞頁「上網找一次」
+        const val SERVICE_AZU_FETCH_LYRICS = "azu_fetch_lyrics"
         const val SERVICE_TIMER_CHANGED = "changed_timer"
         const val SERVICE_SET_MEDIA_ITEMS_SEAMLESSLY = "set_media_items_seamlessly"
         const val SERVICE_SET_MEDIA_ITEMS_ATOMIC = "set_media_items_atomic"
@@ -875,6 +879,7 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
         availableSessionCommands.add(SessionCommand(SERVICE_SET_TIMER, Bundle.EMPTY))
         availableSessionCommands.add(SessionCommand(SERVICE_QUERY_TIMER, Bundle.EMPTY))
         availableSessionCommands.add(SessionCommand(SERVICE_GET_LYRICS, Bundle.EMPTY))
+        availableSessionCommands.add(SessionCommand(SERVICE_AZU_FETCH_LYRICS, Bundle.EMPTY))
         availableSessionCommands.add(SessionCommand(SERVICE_GET_AUDIO_FORMAT, Bundle.EMPTY))
         availableSessionCommands.add(SessionCommand(SERVICE_SET_MEDIA_ITEMS_SEAMLESSLY, Bundle.EMPTY))
         availableSessionCommands.add(SessionCommand(SERVICE_SET_MEDIA_ITEMS_ATOMIC, Bundle.EMPTY))
@@ -1004,6 +1009,43 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
         customCommand: SessionCommand,
         args: Bundle
     ): ListenableFuture<SessionResult> {
+        // 阿梓音樂：使用者在歌詞頁按「上網找一次」→ 不管設定和快取直接查 LRCLIB，抓到就換上歌詞
+        if (customCommand.customAction == SERVICE_AZU_FETCH_LYRICS) {
+            val item = this.controller?.currentMediaItem
+            val mime = this.controller?.currentTracks
+                ?.getFirstSelectedTrackFormatByType(C.TRACK_TYPE_AUDIO)?.sampleMimeType
+            val options = LrcParserOptions(
+                trim = prefs.getBoolean("trim_lyrics", true), multiLine = true,
+                errorText = getString(R.string.failed_to_parse_lyric)
+            )
+            val settable = SettableFuture.create<SessionResult>()
+            lyricsFetcher.launch {
+                var netError = false
+                val text = try { AzuLyricsFetcher.fetch(applicationContext, item, force = true) }
+                    catch (_: Exception) { netError = true; null }
+                val parsed = text?.let {
+                    LrcUtils.parseLyrics(it, mime, options, LrcUtils.LyricFormat.LRC)
+                }
+                withContext(Dispatchers.Main) {
+                    val same = this@GramophonePlaybackService.controller?.currentMediaItem?.mediaId == item?.mediaId
+                    if (parsed != null && same) {
+                        mediaSession?.let {
+                            lyrics = parsed
+                            it.broadcastCustomCommand(
+                                SessionCommand(SERVICE_GET_LYRICS, Bundle.EMPTY),
+                                Bundle.EMPTY
+                            )
+                            scheduleSendingLyrics(true)
+                        }
+                    }
+                    settable.set(SessionResult(SessionResult.RESULT_SUCCESS).also {
+                        it.extras.putBoolean("found", parsed != null)
+                        it.extras.putBoolean("netError", netError)
+                    })
+                }
+            }
+            return settable
+        }
         if (customCommand.customAction == SERVICE_SET_MEDIA_ITEMS_SEAMLESSLY
             || customCommand.customAction == SERVICE_SET_MEDIA_ITEMS_ATOMIC) {
             val songList = MediaItemList.getList(
@@ -1449,7 +1491,18 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
                     }
                 }
             }
+            // 阿梓音樂：本機沒有歌詞 → 上網抓（LRCLIB），抓到的存在 App 裡
+            var azuFetched = false
+            if (lrc == null && mediaItem != null) {
+                AzuLyricsFetcher.fetch(applicationContext, mediaItem)?.let { text ->
+                    lrc = LrcUtils.parseLyrics(text, format?.sampleMimeType, options, LrcUtils.LyricFormat.LRC)
+                    azuFetched = lrc != null
+                }
+            }
             withContext(Dispatchers.Main) {
+                // 上網抓的比較慢，抓完如果已經換歌就不要套到別首
+                if (azuFetched && controller?.currentMediaItem?.mediaId != mediaItem?.mediaId)
+                    return@withContext
                 mediaSession?.let {
                     lyrics = lrc
                     it.broadcastCustomCommand(
@@ -1573,7 +1626,20 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
         }
     }
 
+    // 阿梓音樂：記播放紀錄（首頁「最近播放」「最常播」用）。真的開始播某首才算，
+    // 暫停再繼續同一首不重複算；單曲重複播放每輪都算。伺服器（串流）的歌不記。
+    private var azuLastRecordedId: String? = null
+    private fun azuRecordPlay(item: MediaItem?, force: Boolean = false) {
+        val id = item?.mediaId ?: return
+        if (id.startsWith(org.akanework.gramophone.azu.AzuSubsonic.MEDIA_ID_PREFIX)) return
+        if (!force && id == azuLastRecordedId) return
+        azuLastRecordedId = id
+        org.akanework.gramophone.azu.AzuHistory.record(this, id)
+    }
+
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+        if (controller?.playWhenReady == true)
+            azuRecordPlay(mediaItem, force = reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT)
         if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) {
             bitrate = null
             bitrateFetcher.launch {
@@ -1643,6 +1709,7 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
         scheduleSendingLyrics(false)
+        if (isPlaying) azuRecordPlay(controller?.currentMediaItem) // 阿梓音樂：播放紀錄
         lastPlayedManager.save()
     }
 
