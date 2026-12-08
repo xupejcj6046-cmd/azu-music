@@ -4,6 +4,8 @@
  *     上游只寫一行「找不到歌詞」，使用者不知道為什麼、也不知道能做什麼。
  *     這裡寫出原因（沒內嵌、沒同名 .lrc、自動抓沒開／沒網路／網路上也沒有），
  *     並給一個「上網找一次」按鈕：請播放服務不管設定和快取查一次 LRCLIB，抓到就直接換上歌詞。
+ *     azu7：自動抓改成預設關。還沒問過時，這裡改成問「要不要開自動抓」，寫明會送什麼到哪裡；
+ *     回答過（開或不要）就不再問，之後跟原本一樣。
  */
 
 package org.akanework.gramophone.azu
@@ -26,6 +28,10 @@ class AzuLyricsEmptyView(context: Context) : LinearLayout(context) {
     private val titleView = TextView(context)
     private val detailView = TextView(context)
     private val button = MaterialButton(context, null, com.google.android.material.R.attr.materialButtonOutlinedStyle)
+    /** azu7：第一次問「要不要開自動抓」用的說明和「先不要」按鈕 */
+    private val askView = TextView(context)
+    private val noButton = MaterialButton(context, null, androidx.appcompat.R.attr.borderlessButtonStyle)
+    private var asking = false
     private var searching = false
     /** 「上網找一次」查過但沒找到的那首歌（換歌就重設） */
     private var triedMediaId: String? = null
@@ -53,14 +59,36 @@ class AzuLyricsEmptyView(context: Context) : LinearLayout(context) {
         addView(button, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(24)
         })
-        button.setOnClickListener { searchOnce() }
+        askView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        askView.setLineSpacing(dp(4).toFloat(), 1f)
+        askView.setText(R.string.azu_lyrics_ask)
+        addView(askView, 2, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(20)
+        })
+        noButton.minHeight = dp(48)
+        noButton.setText(R.string.azu_lyrics_ask_no)
+        addView(noButton, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(4)
+        })
+        askView.visibility = GONE
+        noButton.visibility = GONE
+        button.setOnClickListener {
+            if (asking) AzuLyricsFetcher.answerAsk(context, enable = true)
+            searchOnce()
+        }
+        noButton.setOnClickListener {
+            AzuLyricsFetcher.answerAsk(context, enable = false)
+            refresh()
+        }
         setTextColor(ContextCompat.getColor(context, android.R.color.darker_gray))
     }
 
     fun setTextColor(color: Int) {
         titleView.setTextColor(color)
         detailView.setTextColor(color)
+        askView.setTextColor(color)
         button.setTextColor(color)
+        noButton.setTextColor(color)
         button.strokeColor = android.content.res.ColorStateList.valueOf(color and 0x66FFFFFF)
     }
 
@@ -84,9 +112,14 @@ class AzuLyricsEmptyView(context: Context) : LinearLayout(context) {
         detailView.text = hangingBullets(context.getString(R.string.azu_lyrics_empty_detail, reasonText))
         // 歌名或歌手空白時上網也查不到，不給按鈕
         button.visibility = if (reason == AzuLyricsFetcher.Reason.MISSING_INFO) GONE else VISIBLE
+        // azu7：自動抓沒開、也還沒問過 → 問一次（按「開啟並找這首」＝打開自動抓＋馬上找這首）
+        asking = !searching && triedMediaId == null && reason == AzuLyricsFetcher.Reason.DISABLED &&
+            AzuLyricsFetcher.shouldAsk(context)
+        askView.visibility = if (asking) VISIBLE else GONE
+        noButton.visibility = if (asking) VISIBLE else GONE
         if (!searching) {
             button.isEnabled = true
-            button.setText(R.string.azu_lyrics_search_once)
+            button.setText(if (asking) R.string.azu_lyrics_ask_yes else R.string.azu_lyrics_search_once)
         }
     }
 
@@ -106,6 +139,9 @@ class AzuLyricsEmptyView(context: Context) : LinearLayout(context) {
         val player = activity.getPlayer() ?: return
         val mediaId = player.currentMediaItem?.mediaId
         searching = true
+        asking = false
+        askView.visibility = GONE
+        noButton.visibility = GONE
         button.isEnabled = false
         button.setText(R.string.azu_lyrics_searching)
         val future = player.sendCustomCommand(

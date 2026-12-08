@@ -11,7 +11,7 @@
     <string name="azu_category_server">Server</string>
     <string name="azu_server_title">Streaming server</string>
     <string name="azu_server_summary">Navidrome / Subsonic on your own computer or NAS</string>
-    <string name="azu_server_explain">Your password is not stored; only a login token is kept on this phone.</string>
+    <string name="azu_server_explain">Your password is not stored; only a login token is kept on this phone.\n\nConnecting from outside your home network? Use an https:// address, otherwise others on the network could see your login token.</string>
     <string name="azu_server_url">Server address (e.g. http://192.168.1.10:4533)</string>
     <string name="azu_server_user">Username</string>
     <string name="azu_server_password">Password</string>
@@ -71,6 +71,10 @@
     <string name="azu_lyrics_reason_net_error">Could not reach the online lyrics library (LRCLIB). Check your network and try again</string>
     <string name="azu_lyrics_search_once">Search online once</string>
     <string name="azu_lyrics_searching">Searching…</string>
+    <!-- azu7：自動抓歌詞預設關，歌詞頁第一次問 -->
+    <string name="azu_lyrics_ask">Turn on online lyrics lookup?\nSongs without lyrics will send their title, artist, album and length to the LRCLIB lyrics library (lrclib.net). No account or device info is sent. You can turn it off in Settings → Lyrics.</string>
+    <string name="azu_lyrics_ask_yes">Turn on and search this song</string>
+    <string name="azu_lyrics_ask_no">Not now</string>
     <string name="azu_queue_now_playing">Now playing</string>
     <string name="azu_queue_up_next">Up next</string>
     <string name="azu_swipe_play_next">Play next</string>

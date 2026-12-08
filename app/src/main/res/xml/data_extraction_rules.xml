@@ -4,14 +4,16 @@
    for details.
 -->
 <data-extraction-rules>
+    <!-- 阿梓音樂（azu7）：Android 12 以上的雲端備份和換機搬移，都不帶串流伺服器的登入代碼
+         （AzuSubsonic.AUTH_PREFS）；其他照原版全部備份。原版這裡是沒有 domain 的 <exclude />，系統會略過。 -->
     <cloud-backup>
-        <exclude />
+        <exclude domain="sharedpref" path="azu_server_auth.xml" />
     </cloud-backup>
     <!-- Playlists etc are stored in MediaStore, not in our data.
          Only "last played" is currently in our application data.
          When we later implement playback history or favourites,
          we might want to revisit this. -->
     <device-transfer>
-        <exclude />
+        <exclude domain="sharedpref" path="azu_server_auth.xml" />
     </device-transfer>
 </data-extraction-rules>

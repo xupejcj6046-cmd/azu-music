@@ -5,9 +5,8 @@
    Note: This file is ignored for devices older that API 31
    See https://developer.android.com/about/versions/12/backup-restore
 -->
+<!-- 阿梓音樂（azu7）：Android 11 以下用這個檔（上面原版註解寫反了）。
+     不備份串流伺服器的登入代碼（AzuSubsonic.AUTH_PREFS），其他照原版全部備份。 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <exclude domain="sharedpref" path="azu_server_auth.xml" />
 </full-backup-content>

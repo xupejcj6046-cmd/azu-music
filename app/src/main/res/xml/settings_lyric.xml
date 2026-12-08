@@ -18,9 +18,9 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <!-- 阿梓音樂：自動上網抓歌詞（azu5 移到最上面，一打開就看得到） -->
+    <!-- 阿梓音樂：自動上網抓歌詞（azu5 移到最上面，一打開就看得到；azu7 改預設關，歌詞頁第一次問） -->
     <SwitchPreferenceCompat
-        android:defaultValue="true"
+        android:defaultValue="false"
         android:key="azu_fetch_lyrics"
         android:layout="@layout/preference_switch"
         android:summary="@string/azu_fetch_lyrics_summary"

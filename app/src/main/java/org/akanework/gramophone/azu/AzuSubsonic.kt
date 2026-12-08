@@ -45,6 +45,33 @@ object AzuSubsonic {
     const val PREF_SALT = "azu_sub_salt"
     const val PREF_TOKEN = "azu_sub_token"
     const val PREF_MAX_BITRATE = "azu_sub_max_bitrate" // 0 = 原檔
+    private val ALL_KEYS = listOf(PREF_URL, PREF_USER, PREF_SALT, PREF_TOKEN, PREF_MAX_BITRATE)
+
+    /**
+     * azu7：伺服器設定（含登入代碼）存在獨立的 azu_server_auth.xml，
+     * 備份規則（res/xml/backup_rules.xml、data_extraction_rules.xml）排除這個檔，
+     * 登入代碼不會跟著 Android 備份上雲端或搬到新手機。
+     */
+    const val AUTH_PREFS = "azu_server_auth"
+
+    @Synchronized
+    private fun authPrefs(context: Context): android.content.SharedPreferences {
+        val auth = context.applicationContext.getSharedPreferences(AUTH_PREFS, Context.MODE_PRIVATE)
+        // azu6 以前存在一般設定檔：搬過來、從一般設定檔刪掉（只搬一次）
+        val old = PreferenceManager.getDefaultSharedPreferences(context)
+        if (ALL_KEYS.any { old.contains(it) }) {
+            auth.edit(commit = true) {
+                ALL_KEYS.forEach { k ->
+                    if (!auth.contains(k)) when (val v = old.all[k]) {
+                        is String -> putString(k, v)
+                        is Int -> putInt(k, v)
+                    }
+                }
+            }
+            old.edit(commit = true) { ALL_KEYS.forEach { remove(it) } }
+        }
+        return auth
+    }
 
     data class Config(val baseUrl: String, val user: String, val salt: String, val token: String, val maxBitrate: Int)
 
@@ -70,7 +97,7 @@ object AzuSubsonic {
     // ---------- 設定 ----------
 
     fun config(context: Context): Config? {
-        val p = PreferenceManager.getDefaultSharedPreferences(context)
+        val p = authPrefs(context)
         val url = p.getString(PREF_URL, null)?.trim()?.trimEnd('/')
         val user = p.getString(PREF_USER, null)?.trim()
         val salt = p.getString(PREF_SALT, null)
@@ -87,7 +114,7 @@ object AzuSubsonic {
     }
 
     fun save(context: Context, c: Config) {
-        PreferenceManager.getDefaultSharedPreferences(context).edit {
+        authPrefs(context).edit {
             putString(PREF_URL, c.baseUrl); putString(PREF_USER, c.user)
             putString(PREF_SALT, c.salt); putString(PREF_TOKEN, c.token)
             putInt(PREF_MAX_BITRATE, c.maxBitrate)
@@ -95,7 +122,7 @@ object AzuSubsonic {
     }
 
     fun clear(context: Context) {
-        PreferenceManager.getDefaultSharedPreferences(context).edit {
+        authPrefs(context).edit {
             remove(PREF_URL); remove(PREF_USER); remove(PREF_SALT); remove(PREF_TOKEN)
         }
         songsById = emptyMap()

@@ -104,8 +104,8 @@ android {
         applicationId = appIdOverride ?: "com.azucat.music"
         minSdk = 23
         targetSdk = 37
-        versionCode = 6 // 阿梓音樂自己的版本號（套件名跟上游不同，從 1 開始）
-        versionName = "1.1.2-azu6"
+        versionCode = 7 // 阿梓音樂自己的版本號（套件名跟上游不同，從 1 開始）
+        versionName = "1.1.2-azu7"
         if (releaseType != "Release" || vnos != null) {
             // by default the git commit hash is appended for non-release builds, however overrides
             // will apply unconditionally

@@ -10,7 +10,7 @@
     <string name="azu_category_server">伺服器</string>
     <string name="azu_server_title">串流伺服器</string>
     <string name="azu_server_summary">自己電腦或 NAS 上的 Navidrome／Subsonic</string>
-    <string name="azu_server_explain">密碼不會存在手機裡，只存登入用的代碼。</string>
+    <string name="azu_server_explain">密碼不會存在手機裡，只存登入用的代碼。\n\n在家裡以外的地方連線，網址請用 https:// 開頭，不然同一個網路上的人可能看到登入代碼。</string>
     <string name="azu_server_url">伺服器網址（例如 http://192.168.1.10:4533）</string>
     <string name="azu_server_user">帳號</string>
     <string name="azu_server_password">密碼</string>
@@ -66,6 +66,10 @@
     <string name="azu_lyrics_reason_net_error">連不上網路歌詞庫（LRCLIB），檢查網路後再試一次</string>
     <string name="azu_lyrics_search_once">上網找一次</string>
     <string name="azu_lyrics_searching">正在找…</string>
+    <!-- azu7：自動抓歌詞預設關，歌詞頁第一次問 -->
+    <string name="azu_lyrics_ask">要開啟「自動上網抓歌詞」嗎？\n開啟後，沒歌詞的歌會把歌名、歌手、專輯和長度送到 LRCLIB 歌詞庫（lrclib.net）查詢，不會送帳號或手機資料。之後可以在 設定 → 歌詞 關掉。</string>
+    <string name="azu_lyrics_ask_yes">開啟並找這首</string>
+    <string name="azu_lyrics_ask_no">先不要</string>
     <string name="azu_queue_now_playing">正在播放</string>
     <string name="azu_queue_up_next">接下來播放</string>
     <string name="azu_swipe_play_next">下一首播放</string>

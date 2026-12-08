@@ -30,6 +30,22 @@ object AzuLyricsFetcher {
     private const val NOT_FOUND_TTL_MS = 7L * 24 * 60 * 60 * 1000
     const val PREF_ENABLED = "azu_fetch_lyrics"
     const val PREF_WIFI_ONLY = "azu_fetch_lyrics_wifi_only"
+    /** azu7：自動抓預設關，歌詞頁第一次沒歌詞時問一次；回答過（開或不要）就記下來不再問 */
+    const val PREF_ASKED = "azu_fetch_lyrics_asked"
+
+    /** 還沒問過、也還沒開自動抓 → 歌詞頁要顯示「要不要開」 */
+    fun shouldAsk(context: Context): Boolean {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        return !prefs.getBoolean(PREF_ASKED, false) && !prefs.getBoolean(PREF_ENABLED, false)
+    }
+
+    /** 記下使用者的回答；enable＝true 就順便打開自動抓 */
+    fun answerAsk(context: Context, enable: Boolean) {
+        val editor = PreferenceManager.getDefaultSharedPreferences(context).edit()
+        editor.putBoolean(PREF_ASKED, true)
+        if (enable) editor.putBoolean(PREF_ENABLED, true)
+        editor.apply()
+    }
 
     /** 沒歌詞時要跟使用者說的原因（azu6，歌詞頁空畫面用） */
     enum class Reason { DISABLED, MISSING_INFO, NO_NETWORK, WIFI_ONLY, NOT_FOUND_ONLINE, UNKNOWN }
@@ -44,7 +60,7 @@ object AzuLyricsFetcher {
         if (title.isEmpty() || artist.isEmpty()) return Reason.MISSING_INFO
         val cache = cacheFileFor(context, title, artist, md.durationMs?.let { (it / 1000).toInt() })
         if (cache.exists() && runCatching { cache.readText() }.getOrNull() == NOT_FOUND) return Reason.NOT_FOUND_ONLINE
-        if (!prefs.getBoolean(PREF_ENABLED, true)) return Reason.DISABLED
+        if (!prefs.getBoolean(PREF_ENABLED, false)) return Reason.DISABLED
         if (!hasNetwork(context)) return Reason.NO_NETWORK
         if (prefs.getBoolean(PREF_WIFI_ONLY, false) && !onUnmeteredNetwork(context)) return Reason.WIFI_ONLY
         return Reason.UNKNOWN
@@ -57,7 +73,7 @@ object AzuLyricsFetcher {
     fun fetch(context: Context, item: MediaItem?, force: Boolean = false): String? {
         if (item == null) return null
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        if (!force && !prefs.getBoolean(PREF_ENABLED, true)) return null
+        if (!force && !prefs.getBoolean(PREF_ENABLED, false)) return null
         val md = item.mediaMetadata
         val title = md.title?.toString()?.trim().orEmpty()
         val artistRaw = md.artist?.toString()?.trim().orEmpty()
