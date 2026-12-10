@@ -97,7 +97,7 @@
         android:icon="@drawable/ic_info"
         android:key="about"
         android:layout="@layout/preference_basic"
-        android:summary="@string/settings_about_gramophone"
+        android:summary="@string/azu_about_summary"
         android:title="@string/settings_about_app" />
 
 </PreferenceScreen>

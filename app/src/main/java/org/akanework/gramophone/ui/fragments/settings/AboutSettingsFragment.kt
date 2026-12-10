@@ -46,6 +46,8 @@ class AboutSettingsFragment : BasePreferenceFragment() {
         val contributorsPref = findPreference<Preference>("contributors")
         versionPrefs!!.summary = BuildConfig.MY_VERSION_NAME
         releaseType!!.summary = BuildConfig.RELEASE_TYPE
+        findPreference<Preference>("azu_update_now")!!.summary =
+            getString(R.string.azu_update_now_summary, BuildConfig.VERSION_NAME)
         contributorsPref!!.summary =
             requireContext().getString(
                 R.string.settings_contributors_click,
@@ -53,7 +55,9 @@ class AboutSettingsFragment : BasePreferenceFragment() {
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
-        if (preference.key == "app_name") {
+        if (preference.key == "azu_update_now") {
+            org.akanework.gramophone.azu.AzuUpdateCheck.checkNow(requireActivity() as androidx.appcompat.app.AppCompatActivity)
+        } else if (preference.key == "app_name") {
             val processColor = ColorUtils.getColor(
                 MaterialColors.getColor(
                     requireView(),

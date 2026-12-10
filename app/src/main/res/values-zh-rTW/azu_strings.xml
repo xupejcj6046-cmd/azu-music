@@ -96,4 +96,21 @@
     <string name="azu_home_work_empty">還沒有動畫歌。歌名或檔名裡有作品名和 OP／ED 的歌會出現在這裡。</string>
     <string name="azu_home_play_next">下一首播放</string>
     <string name="azu_home_add_end">加到佇列最後</string>
+    <!-- azu8：檢查更新 -->
+    <string name="azu_about_summary">版本、檢查更新、授權</string>
+    <string name="azu_update_category">更新</string>
+    <string name="azu_update_auto">自動檢查更新</string>
+    <string name="azu_update_auto_summary">打開 App 時到 GitHub 查有沒有新版，一天最多一次。不會送出任何你的資料。</string>
+    <string name="azu_update_now">立即檢查</string>
+    <string name="azu_update_now_summary">目前版本：%1$s</string>
+    <string name="azu_update_checking">正在檢查更新…</string>
+    <string name="azu_update_latest">已經是最新版（%1$s）</string>
+    <string name="azu_update_failed">現在查不到新版資訊，請確認網路後再試</string>
+    <string name="azu_update_not_official">這個版本不是正式版，不會檢查更新</string>
+    <string name="azu_update_title">有新版：%1$s</string>
+    <string name="azu_update_message">你現在用的是 %1$s。\n\n這版更新了什麼：\n%2$s</string>
+    <string name="azu_update_no_notes">（這版沒有寫更新說明）</string>
+    <string name="azu_update_download">下載</string>
+    <string name="azu_update_skip">略過這版</string>
+    <string name="azu_update_no_browser">找不到可以打開下載網址的瀏覽器</string>
 </resources>

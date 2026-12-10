@@ -101,4 +101,21 @@
     <string name="azu_home_work_empty">No anime songs yet. Songs whose title or file name contain an anime name and OP/ED show up here.</string>
     <string name="azu_home_play_next">Play next</string>
     <string name="azu_home_add_end">Add to end of queue</string>
+    <!-- azu8：檢查更新 -->
+    <string name="azu_about_summary">Version, check for updates, licenses</string>
+    <string name="azu_update_category">Updates</string>
+    <string name="azu_update_auto">Check for updates automatically</string>
+    <string name="azu_update_auto_summary">When the app opens, check GitHub for a new version, at most once a day. Nothing about you is sent.</string>
+    <string name="azu_update_now">Check now</string>
+    <string name="azu_update_now_summary">Current version: %1$s</string>
+    <string name="azu_update_checking">Checking for updates…</string>
+    <string name="azu_update_latest">You have the latest version (%1$s)</string>
+    <string name="azu_update_failed">Could not check for updates. Check your connection and try again later.</string>
+    <string name="azu_update_not_official">This build is not the official release, so it does not check for updates.</string>
+    <string name="azu_update_title">New version: %1$s</string>
+    <string name="azu_update_message">You have %1$s.\n\nWhat\'s new:\n%2$s</string>
+    <string name="azu_update_no_notes">(No release notes)</string>
+    <string name="azu_update_download">Download</string>
+    <string name="azu_update_skip">Skip this version</string>
+    <string name="azu_update_no_browser">No browser found to open the download link</string>
 </resources>

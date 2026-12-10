@@ -732,6 +732,8 @@ class MainActivity : BaseActivity() {
         ready = true
         // 阿梓音樂：上次閃退過就問要不要把紀錄傳給開發者
         org.akanework.gramophone.azu.AzuReport.maybeAskAboutCrash(this)
+        // 阿梓音樂 azu8：到 GitHub 查有沒有新版（一天最多一次，有閃退紀錄要問時這次不查）
+        org.akanework.gramophone.azu.AzuUpdateCheck.maybeCheck(this)
         Choreographer.getInstance().postFrameCallback {
             handler.postAtFrontOfQueueAsync {
                 try {

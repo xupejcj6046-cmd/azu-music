@@ -18,6 +18,28 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <!-- 阿梓音樂 azu8：到 GitHub 查新版 -->
+    <PreferenceCategory
+        android:layout="@layout/preference_category_md"
+        android:title="@string/azu_update_category">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="azu_update_check"
+            android:layout="@layout/preference_switch"
+            android:summary="@string/azu_update_auto_summary"
+            android:title="@string/azu_update_auto"
+            android:widgetLayout="@layout/preference_switch_widget"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="azu_update_now"
+            android:layout="@layout/preference_basic"
+            android:title="@string/azu_update_now"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
     <PreferenceCategory
         android:layout="@layout/preference_category_md"
         android:title="@string/settings_category_basic_info">
