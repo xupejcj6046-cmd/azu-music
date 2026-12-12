@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 阿梓音樂 azu9：「我的最愛」「最近加入」這種自動清單不能編輯，只給匯出 -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/azu_export_playlist"
+        android:title="@string/azu_playlist_export"
+        app:showAsAction="never" />
+</menu>

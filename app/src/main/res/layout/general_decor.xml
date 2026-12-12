@@ -43,6 +43,26 @@
             app:tooltipText="@string/create_playlist"
             tools:visibility="visible" />
 
+        <!-- 阿梓音樂 azu9：匯入播放清單（只在播放清單分頁顯示） -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/azu_import_playlist"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/rp_buttons"
+            android:contentDescription="@string/azu_playlist_import"
+            android:insetLeft="0dp"
+            android:insetTop="0dp"
+            android:insetRight="0dp"
+            android:insetBottom="0dp"
+            android:visibility="gone"
+            app:icon="@drawable/azu_ic_upload_file"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="24dp"
+            app:iconTint="?attr/colorPrimary"
+            app:tooltipText="@string/azu_playlist_import"
+            tools:visibility="visible" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/play_all"
             android:layout_width="48dp"

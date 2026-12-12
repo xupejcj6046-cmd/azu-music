@@ -118,4 +118,57 @@
     <string name="azu_update_download">Download</string>
     <string name="azu_update_skip">Skip this version</string>
     <string name="azu_update_no_browser">No browser found to open the download link</string>
+    <!-- azu9 -->
+    <string name="azu_language_title">Language</string>
+    <string name="azu_language_system">Follow system</string>
+    <string name="azu_rescan">Rescan songs</string>
+    <string name="azu_rescan_explain">New songs usually show up by themselves. Use this only when songs you just copied in do not appear: it asks the phone to look through every folder again, which can take a minute or two.
+
+Still missing? Check Settings → Behaviour for the minimum length and blocked folders.</string>
+    <string name="azu_rescan_start">Start scan</string>
+    <string name="azu_rescan_done">Scan finished: %1$d songs</string>
+    <string name="azu_channel_title">Left / right channels</string>
+    <string name="azu_balance_title">Balance</string>
+    <string name="azu_balance_summary">Drag left to make the right side quieter, drag right to make the left side quieter</string>
+    <string name="azu_balance_center">Center</string>
+    <string name="azu_balance_left">Left %1$d</string>
+    <string name="azu_balance_right">Right %1$d</string>
+    <string name="azu_mono_title">Mono</string>
+    <string name="azu_mono_summary">Mix left and right into the same sound, so one earbud still plays the whole song</string>
+    <string name="azu_playlist_import">Import playlist (.m3u)</string>
+    <string name="azu_playlist_import_done">Imported "%1$s": %2$d songs</string>
+    <string name="azu_playlist_import_missing">Imported "%1$s": %2$d songs. %3$d songs were not found on this phone</string>
+    <string name="azu_playlist_import_none">None of the songs in this file are on this phone, so no playlist was created</string>
+    <string name="azu_playlist_import_failed">Import failed: %1$s</string>
+    <string name="azu_playlist_too_big">The file is too big (over 5 MB) to be a playlist</string>
+    <string name="azu_playlist_export">Export as M3U file</string>
+    <string name="azu_playlist_export_done">Exported %1$d songs</string>
+    <string name="azu_playlist_export_skipped">Exported %1$d songs (%2$d streamed songs cannot be exported)</string>
+    <string name="azu_playlist_export_empty">This playlist has no songs to export</string>
+    <string name="azu_playlist_export_failed">Export failed: %1$s</string>
+    <!-- azu10：桌面播放小工具 -->
+    <string name="azu_widget_name">Player</string>
+    <string name="azu_widget_description">Cover, song title, and previous / play / next buttons</string>
+    <string name="azu_widget_idle">Tap play to continue listening</string>
+    <string name="azu_widget_pause">Pause</string>
+    <string name="azu_widget_prev">Previous song</string>
+    <string name="azu_widget_next">Next song</string>
+    <!-- azu11：內建等化器 -->
+    <string name="azu_eq_title">Equalizer</string>
+    <string name="azu_eq_enable">Built-in equalizer</string>
+    <string name="azu_eq_enable_summary">Works even if your phone has no equalizer. When you boost a band, the overall volume is lowered automatically so it does not distort.</string>
+    <string name="azu_eq_off">Off</string>
+    <string name="azu_eq_custom">Custom</string>
+    <string name="azu_eq_reset">Reset</string>
+    <string name="azu_eq_done">Done</string>
+    <string name="azu_eq_system">Phone equalizer</string>
+    <string name="azu_eq_band_value">%1$+d dB</string>
+    <string name="azu_eq_preset_flat">Flat</string>
+    <string name="azu_eq_preset_bass">Bass boost</string>
+    <string name="azu_eq_preset_treble">Treble boost</string>
+    <string name="azu_eq_preset_vocal">Vocal</string>
+    <string name="azu_eq_preset_pop">Pop</string>
+    <string name="azu_eq_preset_rock">Rock</string>
+    <string name="azu_eq_preset_classical">Classical</string>
+    <string name="azu_eq_preset_jazz">Jazz</string>
 </resources>

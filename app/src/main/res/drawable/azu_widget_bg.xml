@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 阿梓音樂：桌面播放小工具的底（跟著系統深淺色） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/md_theme_surfaceContainerHigh" />
+    <corners android:radius="24dp" />
+</shape>

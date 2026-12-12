@@ -113,4 +113,57 @@
     <string name="azu_update_download">下載</string>
     <string name="azu_update_skip">略過這版</string>
     <string name="azu_update_no_browser">找不到可以打開下載網址的瀏覽器</string>
+    <!-- azu9 -->
+    <string name="azu_language_title">語言</string>
+    <string name="azu_language_system">跟隨系統</string>
+    <string name="azu_rescan">重新掃描歌曲</string>
+    <string name="azu_rescan_explain">新放進手機的歌通常會自己出現。只有剛複製進來的歌一直沒出現時才需要按：它會請手機把所有資料夾重新找一遍，可能要一兩分鐘。
+
+還是找不到？到「設定 → 行為」看看「歌曲最短長度篩選」和「黑名單資料夾」。</string>
+    <string name="azu_rescan_start">開始掃描</string>
+    <string name="azu_rescan_done">掃描完成，共 %1$d 首歌</string>
+    <string name="azu_channel_title">左右聲道</string>
+    <string name="azu_balance_title">左右平衡</string>
+    <string name="azu_balance_summary">往左拉，右邊變小聲；往右拉，左邊變小聲</string>
+    <string name="azu_balance_center">置中</string>
+    <string name="azu_balance_left">偏左 %1$d</string>
+    <string name="azu_balance_right">偏右 %1$d</string>
+    <string name="azu_mono_title">單聲道</string>
+    <string name="azu_mono_summary">左右混成一樣的聲音，只戴一邊耳機也聽得到整首歌</string>
+    <string name="azu_playlist_import">匯入播放清單（.m3u）</string>
+    <string name="azu_playlist_import_done">已匯入「%1$s」：%2$d 首</string>
+    <string name="azu_playlist_import_missing">已匯入「%1$s」：%2$d 首，另外 %3$d 首在這支手機裡找不到</string>
+    <string name="azu_playlist_import_none">這個檔案裡的歌，這支手機一首都找不到，所以沒有建立清單</string>
+    <string name="azu_playlist_import_failed">匯入失敗：%1$s</string>
+    <string name="azu_playlist_too_big">檔案太大（超過 5 MB），不像是播放清單</string>
+    <string name="azu_playlist_export">匯出成 M3U 檔</string>
+    <string name="azu_playlist_export_done">已匯出 %1$d 首</string>
+    <string name="azu_playlist_export_skipped">已匯出 %1$d 首（%2$d 首伺服器串流的歌沒辦法匯出）</string>
+    <string name="azu_playlist_export_empty">這個清單沒有歌可以匯出</string>
+    <string name="azu_playlist_export_failed">匯出失敗：%1$s</string>
+    <!-- azu10：桌面播放小工具 -->
+    <string name="azu_widget_name">播放器</string>
+    <string name="azu_widget_description">封面、歌名，還有上一首／播放／下一首</string>
+    <string name="azu_widget_idle">按播放鍵繼續聽</string>
+    <string name="azu_widget_pause">暫停</string>
+    <string name="azu_widget_prev">上一首</string>
+    <string name="azu_widget_next">下一首</string>
+    <!-- azu11：內建等化器 -->
+    <string name="azu_eq_title">等化器</string>
+    <string name="azu_eq_enable">內建等化器</string>
+    <string name="azu_eq_enable_summary">手機沒有等化器也能用。調高頻段時，整體音量會自動降低，避免爆音。</string>
+    <string name="azu_eq_off">關閉</string>
+    <string name="azu_eq_custom">自訂</string>
+    <string name="azu_eq_reset">全部歸零</string>
+    <string name="azu_eq_done">完成</string>
+    <string name="azu_eq_system">手機內建的等化器</string>
+    <string name="azu_eq_band_value">%1$+d dB</string>
+    <string name="azu_eq_preset_flat">平直</string>
+    <string name="azu_eq_preset_bass">重低音</string>
+    <string name="azu_eq_preset_treble">高音加強</string>
+    <string name="azu_eq_preset_vocal">人聲</string>
+    <string name="azu_eq_preset_pop">流行</string>
+    <string name="azu_eq_preset_rock">搖滾</string>
+    <string name="azu_eq_preset_classical">古典</string>
+    <string name="azu_eq_preset_jazz">爵士</string>
 </resources>

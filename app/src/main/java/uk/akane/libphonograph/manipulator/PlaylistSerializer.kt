@@ -641,7 +641,8 @@ object PlaylistSerializer {
                                     }""""
                                 } else ""
                             out.append(
-                                "#EXTINF:${it.durationMs ?: -1}$tvKeys," +
+                                // 阿梓音樂 azu9：M3U 的長度單位是秒（上游寫成毫秒，讀回來會變 1000 倍）
+                                "#EXTINF:${it.durationMs?.let { ms -> (ms + 500u) / 1000u } ?: -1}$tvKeys," +
                                         "${it.title ?: it.nameWithoutExtension}\r\n"
                             )
                         }

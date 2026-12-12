@@ -304,6 +304,10 @@ class PlaylistAdapter(
         ) {
             super.onBindViewHolder(holder, position, payloads)
             holder.createPlaylist.visibility = View.VISIBLE
+            holder.azuImportPlaylist.visibility = View.VISIBLE
+            holder.azuImportPlaylist.setOnClickListener {
+                (fragment?.activity as? org.akanework.gramophone.ui.MainActivity)?.azuPlaylistTransfer?.startImport()
+            }
             holder.createPlaylist.setOnClickListener { _ ->
                 playlistNameDialog(context, R.string.create_playlist, "",
                     { ItemManipulator.getDefaultPlaylistFile(it) }) { path ->
@@ -332,6 +336,8 @@ class PlaylistAdapter(
         override fun onViewRecycled(holder: ViewHolder) {
             holder.createPlaylist.visibility = View.GONE
             holder.createPlaylist.setOnClickListener(null)
+            holder.azuImportPlaylist.visibility = View.GONE
+            holder.azuImportPlaylist.setOnClickListener(null)
             super.onViewRecycled(holder)
         }
     }

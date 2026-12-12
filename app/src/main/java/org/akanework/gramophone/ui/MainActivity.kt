@@ -128,6 +128,8 @@ class MainActivity : BaseActivity() {
     val controllerViewModel: MediaControllerViewModel by viewModels()
     val startingActivity =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
+    // 阿梓音樂 azu9：播放清單匯入、匯出（選檔／存檔畫面要在建立時就註冊）
+    val azuPlaylistTransfer = org.akanework.gramophone.azu.AzuPlaylistTransfer(this)
 
     private val handler = Handler(Looper.getMainLooper())
     private val reportFullyDrawnRunnable = Runnable { if (!ready) reportFullyDrawn() }

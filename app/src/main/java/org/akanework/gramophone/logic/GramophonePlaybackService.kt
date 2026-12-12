@@ -228,6 +228,7 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
     private var lastSentNotificationLyric: String? = null
     private lateinit var afFormatTracker: AfFormatTracker
     private lateinit var rgAp: ReplayGainAudioProcessor
+    private lateinit var azuFx: org.akanework.gramophone.azu.AzuAudioFxProcessor
     private var rgMode = 0 // 0 = disabled, 1 = track, 2 = album, 3 = smart
     private var updatedLyricAtLeastOnce = false
     private val downstreamFormat = hashSetOf<Pair<Any, Pair<Int, Format>>>()
@@ -409,6 +410,7 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
             }
         }
         rgAp = ReplayGainAudioProcessor()
+        azuFx = org.akanework.gramophone.azu.AzuAudioFxProcessor()
         prefs.registerOnSharedPreferenceChangeListener(this)
         onSharedPreferenceChanged(prefs, null) // read initial values
         val player = EndedWorkaroundPlayer(
@@ -418,7 +420,7 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
                 this,
                 GramophoneRenderFactory(
                     this, rgAp, this::onAudioSinkInputFormatChanged,
-                    afFormatTracker::setAudioSink
+                    afFormatTracker::setAudioSink, azuFx
                 )
                     .setEnableHighResolutionPcmOutput(true)
                     .setEnableDecoderFallback(true)
@@ -839,6 +841,8 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
         mediaSession = null
         broadcastAudioSessionClose()
         LyricWidgetProvider.update(this)
+        // 阿梓音樂 azu10：服務關了，小工具換成「上次聽的歌＋播放鍵」
+        org.akanework.gramophone.azu.AzuPlayerWidgetProvider.update(this)
         internalPlaybackThread.quitSafely()
         super.onDestroy()
         Log.i(TAG, "-onDestroy()")
@@ -918,6 +922,17 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
         if (key == null || key == "notification_lyrics" || key == "status_bar_lyrics") {
             scheduleSendingLyrics(false)
             endedWorkaroundPlayer?.updateLyricNow()
+        }
+        // 阿梓音樂 azu9：左右平衡、單聲道，換一組參數即時生效（不用重新準備播放器）
+        if (key == null || key == org.akanework.gramophone.azu.AzuAudioFx.PREF_BALANCE ||
+            key == org.akanework.gramophone.azu.AzuAudioFx.PREF_MONO ||
+            key == org.akanework.gramophone.azu.AzuEq.PREF_ENABLED ||
+            key == org.akanework.gramophone.azu.AzuEq.PREF_GAINS) {
+            azuFx.params = org.akanework.gramophone.azu.AzuAudioFx.readParams(prefs)
+            azuFx.params.let {
+                Log.i("AzuAudioFx", "params mono=${it.mono} L=${it.gainLeft} R=${it.gainRight} " +
+                        "eq=${it.eqGains?.joinToString(",") ?: "off"}")
+            }
         }
         if (key == null || key == "rg_mode") {
             rgMode = prefs.getStringStrict("rg_mode", "0")!!.toInt()
@@ -1637,6 +1652,31 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
         org.akanework.gramophone.azu.AzuHistory.record(this, id)
     }
 
+    // 阿梓音樂 azu10：桌面播放小工具要的目前狀態（主執行緒呼叫）
+    fun azuWidgetSnapshot(): org.akanework.gramophone.azu.AzuPlayerWidgetProvider.Snapshot? {
+        val c = controller ?: return null
+        val item = c.currentMediaItem ?: return null
+        val md = item.mediaMetadata
+        return org.akanework.gramophone.azu.AzuPlayerWidgetProvider.Snapshot(
+            mediaId = item.mediaId,
+            title = md.title?.toString(),
+            artist = (md.artist ?: md.albumArtist)?.toString(),
+            artworkUri = md.artworkUri,
+            artworkData = md.artworkData,
+            playWhenReady = c.playWhenReady,
+        )
+    }
+
+    // 阿梓音樂 azu10：小工具的上一首／下一首／暫停（服務在跑時才會叫到這裡）
+    fun azuWidgetCommand(action: String) {
+        val c = controller ?: return
+        when (action) {
+            org.akanework.gramophone.azu.AzuPlayerWidgetProvider.ACTION_PREV -> c.seekToPrevious()
+            org.akanework.gramophone.azu.AzuPlayerWidgetProvider.ACTION_NEXT -> c.seekToNext()
+            org.akanework.gramophone.azu.AzuPlayerWidgetProvider.ACTION_PAUSE -> c.pause()
+        }
+    }
+
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
         if (controller?.playWhenReady == true)
             azuRecordPlay(mediaItem, force = reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT)
@@ -1715,6 +1755,12 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
 
     override fun onEvents(player: Player, events: Player.Events) {
         super<Player.Listener>.onEvents(player, events)
+        // 阿梓音樂 azu10：換歌、播放／暫停、歌曲資料變了 → 更新桌面小工具
+        if (events.containsAny(
+                Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_PLAY_WHEN_READY_CHANGED,
+                Player.EVENT_MEDIA_METADATA_CHANGED, Player.EVENT_TIMELINE_CHANGED
+            )
+        ) org.akanework.gramophone.azu.AzuPlayerWidgetProvider.update(this)
         // if timeline changed, shuffle order is handled elsewhere instead (cloneAndInsert called by
         // ExoPlayer for common case and nextShuffleOrder for resumption case)
         if (events.contains(Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED)

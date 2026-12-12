@@ -11,15 +11,11 @@
         android:icon="@drawable/ic_shuffle"
         android:title="@string/home_menu_shuffle"
         app:showAsAction="never" />
+    <!-- 阿梓音樂 azu9：「快速重新整理」「重新整理」合併成一個「重新掃描歌曲」 -->
     <item
-        android:id="@+id/quick_refresh"
+        android:id="@+id/azu_rescan"
         android:icon="@drawable/ic_refresh"
-        android:title="@string/home_menu_quick_refresh"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/refresh"
-        android:icon="@drawable/ic_refresh"
-        android:title="@string/home_menu_refresh"
+        android:title="@string/azu_rescan"
         app:showAsAction="never" />
     <item
         android:id="@+id/equalizer"

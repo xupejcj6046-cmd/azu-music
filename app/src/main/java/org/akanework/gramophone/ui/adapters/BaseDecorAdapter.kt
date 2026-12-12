@@ -366,6 +366,7 @@ open class BaseDecorAdapter<T : AdapterFragment.BaseInterface<*>>(
     ) : RecyclerView.ViewHolder(view) {
         val sortButton: MaterialButton = view.findViewById(R.id.sort)
         val createPlaylist: MaterialButton = view.findViewById(R.id.create_playlist)
+        val azuImportPlaylist: MaterialButton = view.findViewById(R.id.azu_import_playlist)
         val playAll: MaterialButton = view.findViewById(R.id.play_all)
         val shuffleAll: MaterialButton = view.findViewById(R.id.shuffle_all)
         val jumpUp: MaterialButton = view.findViewById(R.id.jumpUp)

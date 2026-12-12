@@ -47,6 +47,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.akanework.gramophone.R
 import org.akanework.gramophone.logic.clone
 import org.akanework.gramophone.logic.enableEdgeToEdgePaddingListener
@@ -97,93 +98,53 @@ class ViewPagerFragment : BaseFragment(true) {
                 }
 
                 R.id.equalizer -> {
-                    val intent =
-                        Intent(AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL).apply {
-                            // EXTRA_PACKAGE_NAME is probably not needed but might as well add for good measure
-                            putExtra(AudioEffect.EXTRA_PACKAGE_NAME, requireContext().packageName)
-                            putExtra(
-                                AudioEffect.EXTRA_AUDIO_SESSION,
-                                activity.getPlayer()?.audioSessionId
-                            )
-                            putExtra(AudioEffect.EXTRA_CONTENT_TYPE, AudioEffect.CONTENT_TYPE_MUSIC)
-                        }
-                    try {
-                        if (Settings.System.getString(
-                                requireContext().contentResolver,
-                                "firebase.test.lab"
-                            ) != "true"
-                        ) {
-                            activity.startingActivity.launch(intent)
-                        }
-                    } catch (_: ActivityNotFoundException) {
-                        // Let's show a toast here if no system inbuilt EQ was found.
-                        Toast.makeText(
-                            requireContext(),
-                            R.string.equalizer_not_found,
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
-
-                R.id.quick_refresh -> {
-                    val imageLoader = SingletonImageLoader.get(requireContext())
-                    imageLoader.memoryCache?.clear()
-                    val playerLayout = activity.playerBottomSheet
-                    activity.updateLibrary {
-                        showRefreshDoneSnackBar(
-                            playerLayout,
-                            runBlocking { activity.reader.songListFlow.first().size })
-                    }
-                }
-
-                R.id.refresh -> {
+                    // 阿梓音樂 azu11：先開內建等化器（手機沒有等化器也能用），
+                    // 手機有系統等化器時，裡面多一顆「手機內建的等化器」走原本的做法。
                     val context = requireContext()
-                    val imageLoader = SingletonImageLoader.get(context)
-                    imageLoader.memoryCache?.clear()
-                    val playerLayout = activity.playerBottomSheet
-                    MaterialAlertDialogBuilder(context)
-                        .setIcon(R.drawable.ic_refresh)
-                        .setTitle(R.string.did_you_know)
-                        .setMessage(R.string.refresh_did_you_know)
-                        .setPositiveButton(android.R.string.ok) { _, _ -> }
-                        .show()
-                    Toast.makeText(context, R.string.refreshing_wait, Toast.LENGTH_LONG).show()
-                    CoroutineScope(Dispatchers.Default).launch {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                            SdScanner.scanEverything(context, 5000) { progress ->
-                                if (progress.step != SdScanner.SimpleProgress.Step.DONE) {
-                                    val str = if (progress.percentage == null)
-                                        context.getString(R.string.refreshing_wait)
-                                    else context.getString(
-                                        R.string.still_refreshing,
-                                        progress.step.ordinal,
-                                        SdScanner.SimpleProgress.Step.DONE.ordinal - 1,
-                                        "${progress.percentage}%"
-                                    )
-                                    CoroutineScope(Dispatchers.Main).launch {
-                                        Toast.makeText(context, str, Toast.LENGTH_SHORT).show()
-                                    }
-                                    return@scanEverything
+                    val openSystem = if (!org.akanework.gramophone.azu.AzuEqualizerDialog.hasSystemEq(context)) null else {
+                        {
+                            val intent = org.akanework.gramophone.azu.AzuEqualizerDialog.systemEqIntent(
+                                context, activity.getPlayer()?.audioSessionId
+                            )
+                            try {
+                                if (Settings.System.getString(
+                                        context.contentResolver,
+                                        "firebase.test.lab"
+                                    ) != "true"
+                                ) {
+                                    activity.startingActivity.launch(intent)
                                 }
-                                activity.updateLibrary(false) {
-                                    showRefreshDoneSnackBar(
-                                        playerLayout,
-                                        runBlocking { activity.reader.songListFlow.first().size })
-                                }
-                            }
-                        } else {
-                            val job = launch(Dispatchers.IO) {
-                                MediaStoreCompat.scanEverything(context)
-                            }
-                            while (!job.isCompleted) {
-                                delay(5000)
-                                CoroutineScope(Dispatchers.Main).launch {
-                                    Toast.makeText(context, context.getString(
-                                        R.string.refreshing_wait),
-                                        Toast.LENGTH_SHORT).show()
-                                }
+                            } catch (_: ActivityNotFoundException) {
+                                Toast.makeText(
+                                    context,
+                                    R.string.equalizer_not_found,
+                                    Toast.LENGTH_LONG
+                                ).show()
                             }
                         }
+                    }
+                    org.akanework.gramophone.azu.AzuEqualizerDialog.show(activity, openSystem)
+                }
+
+                R.id.azu_rescan -> {
+                    // 阿梓音樂 azu9：合併上游的「快速重新整理」和「重新整理」。
+                    // 先馬上重讀一次曲庫（快），再請系統把整支手機重新找一遍（慢），找完再讀一次。
+                    // 第一次按先說明什麼時候需要按，按「開始掃描」才開始。
+                    val context = requireContext()
+                    val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                    if (!prefs.getBoolean("azu_rescan_explained", false)) {
+                        MaterialAlertDialogBuilder(context)
+                            .setIcon(R.drawable.ic_refresh)
+                            .setTitle(R.string.azu_rescan)
+                            .setMessage(R.string.azu_rescan_explain)
+                            .setPositiveButton(R.string.azu_rescan_start) { _, _ ->
+                                prefs.edit().putBoolean("azu_rescan_explained", true).apply()
+                                azuRescan()
+                            }
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show()
+                    } else {
+                        azuRescan()
                     }
                 }
 
@@ -274,6 +235,62 @@ class ViewPagerFragment : BaseFragment(true) {
             mainActivity.maybeReportFullyDrawn()
     }
 
+    /** 阿梓音樂 azu9：重新掃描歌曲（上游「重新整理」的流程，少了每次都跳的說明框） */
+    private fun azuRescan() {
+        val context = requireContext().applicationContext
+        val activity = mainActivity
+        SingletonImageLoader.get(context).memoryCache?.clear()
+        val playerLayout = activity.playerBottomSheet
+        Toast.makeText(context, R.string.refreshing_wait, Toast.LENGTH_SHORT).show()
+        // 先重讀一次（跟上游「快速重新整理」一樣），不用等系統掃描就看得到結果
+        activity.updateLibrary {}
+        CoroutineScope(Dispatchers.Default).launch {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                SdScanner.scanEverything(context, 5000) { progress ->
+                    if (progress.step != SdScanner.SimpleProgress.Step.DONE) {
+                        val str = if (progress.percentage == null)
+                            context.getString(R.string.refreshing_wait)
+                        else context.getString(
+                            R.string.still_refreshing,
+                            progress.step.ordinal,
+                            SdScanner.SimpleProgress.Step.DONE.ordinal - 1,
+                            "${progress.percentage}%"
+                        )
+                        CoroutineScope(Dispatchers.Main).launch {
+                            Toast.makeText(context, str, Toast.LENGTH_SHORT).show()
+                        }
+                        return@scanEverything
+                    }
+                    activity.updateLibrary(false) {
+                        showRefreshDoneSnackBar(
+                            playerLayout,
+                            runBlocking { activity.reader.songListFlow.first().size })
+                    }
+                }
+            } else {
+                val job = launch(Dispatchers.IO) {
+                    MediaStoreCompat.scanEverything(context)
+                }
+                while (!job.isCompleted) {
+                    delay(5000)
+                    if (job.isCompleted) break
+                    CoroutineScope(Dispatchers.Main).launch {
+                        Toast.makeText(context, context.getString(
+                            R.string.refreshing_wait),
+                            Toast.LENGTH_SHORT).show()
+                    }
+                }
+                withContext(Dispatchers.Main) {
+                    activity.updateLibrary(false) {
+                        showRefreshDoneSnackBar(
+                            playerLayout,
+                            runBlocking { activity.reader.songListFlow.first().size })
+                    }
+                }
+            }
+        }
+    }
+
     private fun showRefreshDoneSnackBar(playerLayout: PlayerBottomSheet, count: Int) {
         val view = view
         if (view == null) return
@@ -281,7 +298,7 @@ class ViewPagerFragment : BaseFragment(true) {
             Snackbar.make(
                 view,
                 getString(
-                    R.string.refreshed_songs,
+                    R.string.azu_rescan_done,
                     count,
                 ),
                 Snackbar.LENGTH_LONG,

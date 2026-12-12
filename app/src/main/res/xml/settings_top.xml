@@ -25,6 +25,13 @@
         android:summary="@string/settings_appearance_summary"
         android:title="@string/settings_category_appearance" />
 
+    <!-- 阿梓音樂 azu9：App 內切換語言（Android 13 以上跟系統「應用程式語言」同步） -->
+    <Preference
+        android:icon="@drawable/outline_translate_24"
+        android:key="azu_language"
+        android:layout="@layout/preference_basic"
+        android:title="@string/azu_language_title" />
+
     <Preference
         android:icon="@drawable/ic_play_arrow"
         android:key="player"

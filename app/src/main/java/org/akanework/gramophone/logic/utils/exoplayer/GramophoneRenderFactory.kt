@@ -42,7 +42,9 @@ class GramophoneRenderFactory(
     context: Context,
     private val rgAp: ReplayGainAudioProcessor,
     private val configurationListener: (Format?) -> Unit,
-    private val audioSinkListener: (PostAmpAudioOutputProvider) -> Unit
+    private val audioSinkListener: (PostAmpAudioOutputProvider) -> Unit,
+    // 阿梓音樂 azu9：左右平衡／單聲道（之後的等化器也放這裡），預覽播放器不用
+    private val azuFx: org.akanework.gramophone.azu.AzuAudioFxProcessor? = null
 ) :
     DefaultRenderersFactory(context) {
     override fun buildTextRenderers(
@@ -118,7 +120,7 @@ class GramophoneRenderFactory(
         builder.setAudioProcessorChain(object : AudioProcessorChain {
             override fun getAudioProcessors(inputFormat: Format): Array<out AudioProcessor> {
                 rgAp.setRootFormat(inputFormat)
-                return arrayOf(rgAp)
+                return if (azuFx != null) arrayOf(rgAp, azuFx) else arrayOf(rgAp)
             }
 
             override fun applyPlaybackParameters(playbackParameters: PlaybackParameters): PlaybackParameters {

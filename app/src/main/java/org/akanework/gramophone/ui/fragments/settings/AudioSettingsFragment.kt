@@ -35,10 +35,40 @@ class AudioSettingsFragment : BasePreferenceFragment() {
             PostAmpAudioOutputProvider.isVolumeAvailable || PostAmpAudioOutputProvider.isDpeAvailable
     }
 
+    // 阿梓音樂 azu11：等化器那一行顯示「關閉」或目前的組合
+    override fun onResume() {
+        super.onResume()
+        refreshEqSummary()
+    }
+
+    private fun refreshEqSummary() {
+        findPreference<Preference>("azu_eq")?.summary =
+            org.akanework.gramophone.azu.AzuEqualizerDialog.summary(requireContext())
+    }
+
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         when (preference.key) {
             "replaygain" -> {
                 startActivity(ReplayGainSettingsActivity::class.java)
+            }
+            "azu_eq" -> {
+                val act = requireActivity()
+                val openSystem = if (!org.akanework.gramophone.azu.AzuEqualizerDialog.hasSystemEq(act)) null else {
+                    {
+                        val session = org.akanework.gramophone.logic.GramophonePlaybackService
+                            .instanceForWidgetAndLyricsOnly?.endedWorkaroundPlayer?.exoPlayer?.audioSessionId
+                        try {
+                            @Suppress("DEPRECATION")
+                            act.startActivityForResult(
+                                org.akanework.gramophone.azu.AzuEqualizerDialog.systemEqIntent(act, session), 0
+                            )
+                        } catch (_: android.content.ActivityNotFoundException) {
+                            android.widget.Toast.makeText(act, R.string.equalizer_not_found,
+                                android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+                org.akanework.gramophone.azu.AzuEqualizerDialog.show(act, openSystem) { refreshEqSummary() }
             }
         }
         return super.onPreferenceTreeClick(preference)

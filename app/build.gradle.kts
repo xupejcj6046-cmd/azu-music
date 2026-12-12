@@ -58,7 +58,8 @@ android {
     }
 
     androidResources {
-        generateLocaleConfig = true
+        // 阿梓音樂 azu9：改用手寫的 res/xml/locales_config.xml（自動產生的會列出沒翻譯的語言）
+        generateLocaleConfig = false
     }
 
     buildFeatures {
@@ -104,8 +105,8 @@ android {
         applicationId = appIdOverride ?: "com.azucat.music"
         minSdk = 23
         targetSdk = 37
-        versionCode = 8 // 阿梓音樂自己的版本號（套件名跟上游不同，從 1 開始）
-        versionName = "1.1.2-azu8"
+        versionCode = 11 // 阿梓音樂自己的版本號（套件名跟上游不同，從 1 開始）
+        versionName = "1.1.2-azu11"
         if (releaseType != "Release" || vnos != null) {
             // by default the git commit hash is appended for non-release builds, however overrides
             // will apply unconditionally

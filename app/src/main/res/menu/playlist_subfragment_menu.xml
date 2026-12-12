@@ -6,4 +6,9 @@
         android:icon="@drawable/ic_edit"
         android:title="@string/dialog_edit_metadata"
         app:showAsAction="always" />
+    <!-- 阿梓音樂 azu9：匯出成 M3U 檔 -->
+    <item
+        android:id="@+id/azu_export_playlist"
+        android:title="@string/azu_playlist_export"
+        app:showAsAction="never" />
 </menu>

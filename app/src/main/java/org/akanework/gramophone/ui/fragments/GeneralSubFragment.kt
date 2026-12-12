@@ -30,6 +30,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
@@ -157,19 +158,30 @@ class GeneralSubFragment : BaseFragment(true) {
                 }
                 itemList = item.map { it?.songList }
                 rawOrderExposed = Sorter.Type.NaturalOrder
-                if (clazz == Playlist::class.java.name) {
-                    topAppBar.inflateMenu(R.menu.playlist_subfragment_menu)
-                    topAppBar.setOnMenuItemClickListener {
-                        when (it.itemId) {
-                            R.id.edit -> {
-                                mainActivity.startFragment(PlaylistEditFragment()) {
-                                    putString("Id", id?.toString())
-                                }
-                                true
+                // 阿梓音樂 azu9：每種清單都能匯出成 M3U；一般清單另外有「編輯」
+                topAppBar.inflateMenu(if (clazz == Playlist::class.java.name)
+                    R.menu.playlist_subfragment_menu else R.menu.azu_playlist_export_menu)
+                val exportTitle = title
+                val exportSongs = itemList
+                topAppBar.setOnMenuItemClickListener {
+                    when (it.itemId) {
+                        R.id.edit -> {
+                            mainActivity.startFragment(PlaylistEditFragment()) {
+                                putString("Id", id?.toString())
                             }
-
-                            else -> false
+                            true
                         }
+
+                        R.id.azu_export_playlist -> {
+                            lifecycleScope.launch {
+                                val name = exportTitle.first()
+                                val songs = exportSongs.first()
+                                mainActivity.azuPlaylistTransfer.startExport(name, songs)
+                            }
+                            true
+                        }
+
+                        else -> false
                     }
                 }
             }

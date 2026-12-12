@@ -33,6 +33,13 @@ class MainSettingsFragment : BasePreferenceFragment() {
         setPreferencesFromResource(R.xml.settings_top, rootKey)
     }
 
+    override fun onResume() {
+        super.onResume()
+        // 阿梓音樂 azu9：語言項目下面顯示目前用的語言（從系統設定改回來也會更新）
+        findPreference<Preference>("azu_language")?.summary =
+            org.akanework.gramophone.azu.AzuLanguage.let { it.label(requireContext(), it.currentIndex()) }
+    }
+
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         when (preference.key) {
             "appearance" -> {
@@ -41,6 +48,10 @@ class MainSettingsFragment : BasePreferenceFragment() {
 
             "behavior" -> {
                 startActivity(BehaviorSettingsActivity::class.java)
+            }
+
+            "azu_language" -> {
+                org.akanework.gramophone.azu.AzuLanguage.showPicker(requireContext())
             }
 
             "azu_lyrics" -> {
