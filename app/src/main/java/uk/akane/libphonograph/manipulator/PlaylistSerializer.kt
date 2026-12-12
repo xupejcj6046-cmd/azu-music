@@ -1210,8 +1210,9 @@ object PlaylistSerializer {
             // https://learn.microsoft.com/en-us/previous-versions/windows/desktop/wmp/media-element
             fun ofWpl(file: List<Uri>, contentId: String?, trackingId: String?) =
                 Entry(file, contentId = contentId, trackingId = trackingId)
-            fun ofMediaItem(song: MediaItem) = song.getFile()?.let {
-                Entry(listOf(it.toUriCompat())) }?.copyFromMediaItem(song)
+            // 阿梓音樂 azu12：CUE 分軌歌不能進播放清單／最愛（清單只能記檔案路徑，記了等於整張大檔）
+            fun ofMediaItem(song: MediaItem) = if (org.akanework.gramophone.azu.AzuCue.isCueId(song.mediaId)) null
+                else song.getFile()?.let { Entry(listOf(it.toUriCompat())) }?.copyFromMediaItem(song)
         }
         val preferredLocation
             get() = locations.first()

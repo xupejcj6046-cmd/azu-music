@@ -109,7 +109,10 @@ class AzuLyricsEmptyView(context: Context) : LinearLayout(context) {
                 AzuLyricsFetcher.Reason.UNKNOWN -> R.string.azu_lyrics_reason_unknown
             })
         }
-        detailView.text = hangingBullets(context.getString(R.string.azu_lyrics_empty_detail, reasonText))
+        // 阿梓音樂 azu12：CUE 分軌歌不讀大檔的內嵌歌詞和 .lrc，說明要照實寫
+        detailView.text = hangingBullets(context.getString(
+            if (AzuCue.isCueId(item?.mediaId)) R.string.azu_lyrics_empty_detail_cue
+            else R.string.azu_lyrics_empty_detail, reasonText))
         // 歌名或歌手空白時上網也查不到，不給按鈕
         button.visibility = if (reason == AzuLyricsFetcher.Reason.MISSING_INFO) GONE else VISIBLE
         // azu7：自動抓沒開、也還沒問過 → 問一次（按「開啟並找這首」＝打開自動抓＋馬上找這首）

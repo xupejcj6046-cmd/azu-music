@@ -122,6 +122,9 @@ class GramophoneExtractorsFactory : ExtractorsFactory {
             this.addExtractorsForFileType(uriInferredFileType, extractors)
         }
 
+        // 阿梓音樂 azu12：AIFF／AIFF-C（Media3 沒有）。認檔要看到「FORM…AIFF」開頭，不會誤認別的格式，
+        // 放在 MP3／ADTS 這類比較會「猜」的解析器前面，免得 PCM 資料被誤當成 MP3。
+        extractors.add(org.akanework.gramophone.azu.AzuAiffExtractor())
 
         for (fileType in DEFAULT_EXTRACTOR_ORDER) {
             if (fileType != responseHeadersInferredFileType && fileType != uriInferredFileType) {

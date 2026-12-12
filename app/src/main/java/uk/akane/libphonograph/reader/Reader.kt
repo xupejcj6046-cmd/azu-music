@@ -18,6 +18,7 @@
 package uk.akane.libphonograph.reader
 
 import org.akanework.gramophone.azu.AzuArtists
+import org.akanework.gramophone.azu.AzuCueIndex
 import org.akanework.gramophone.azu.AzuText
 
 import android.content.ContentResolver
@@ -67,6 +68,7 @@ import uk.akane.libphonograph.items.FileNode
 import uk.akane.libphonograph.items.Genre
 import uk.akane.libphonograph.items.RawPlaylist
 import uk.akane.libphonograph.items.addDate
+import uk.akane.libphonograph.items.albumId
 import uk.akane.libphonograph.items.modifiedDate
 import uk.akane.libphonograph.manipulator.PlaylistSerializer
 import uk.akane.libphonograph.putIfAbsentSupport
@@ -462,6 +464,19 @@ internal object Reader {
                 pathMap?.put(path, song)
                 // Now that the song can be found by playlists, do NOT register other metadata.
                 if (skip) continue
+                // 阿梓音樂 azu12：有 CUE 而且拆得開的大檔 → 換成一首一首，大檔本身不進列表
+                // （播放清單裡的大檔照樣認得：上面 idMap／pathMap 已經放了）。
+                val azuCueTracks = AzuCueIndex.tracksFor(context, id, path, song, duration)
+                for (song in azuCueTracks ?: listOf(song)) {
+                val artist = if (azuCueTracks == null) artist else song.mediaMetadata.artist?.toString()
+                val azuNames = if (azuCueTracks == null) azuNames else AzuArtists.split(artist)
+                val azuArtistIds = if (azuCueTracks == null) azuArtistIds else azuNames.map { n -> azuArtistId(n) }
+                val effectiveArtistId = azuArtistIds.firstOrNull() ?: artistId
+                // 分軌歌用自己的專輯 id（AzuCueIndex.albumIdOf），不跟同資料夾其他大檔併在一起
+                val albumId = if (azuCueTracks == null) albumId else song.mediaMetadata.albumId
+                val album = song.mediaMetadata.albumTitle?.toString()
+                val genre = song.mediaMetadata.genre?.toString()
+                val year = song.mediaMetadata.releaseYear
                 songs.add(song)
                 if (azuNames.isEmpty()) {
                     (artistMap?.getOrPut(artistId) {
@@ -525,6 +540,7 @@ internal object Reader {
                             tmpPath = null // let's not allow to blacklist more than entire volumes
                     }
                 }
+                } // 阿梓音樂 azu12：CUE 分軌迴圈結束
             }
         }
 
@@ -550,8 +566,11 @@ internal object Reader {
             coverCache?.get(it.id)?.let { p ->
                 // if this is false, folder contains >1 albums
                 if (p.second.albumId == it.id) {
-                    it.cover = GramophoneAlbumArtProvider.buildAlbumUri(p.second
-                        .songList.first().requireMediaStoreId(), p.second
+                    // 阿梓音樂 azu12：資料夾裡第一首可能是 CUE 分軌歌，用大檔的 id
+                    val first = p.second.songList.first()
+                    it.cover = GramophoneAlbumArtProvider.buildAlbumUri(
+                        org.akanework.gramophone.azu.AzuCue.mediaStoreIdOf(first.mediaId)
+                            ?: first.requireMediaStoreId(), p.second
                         .songList.first().getFile()!!)
                 }
             }

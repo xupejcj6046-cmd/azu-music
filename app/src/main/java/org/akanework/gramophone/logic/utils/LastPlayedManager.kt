@@ -310,6 +310,8 @@ class LastPlayedManager(
                                         .build()
                                 )
                                 .build()
+                                // 阿梓音樂 azu12：存檔沒存剪輯，CUE 分軌歌照 mediaId 補回來
+                                .let { org.akanework.gramophone.azu.AzuCueIndex.ensureClipping(it) }
                         },
                     lastPlayedIdx,
                     lastPlayedPos,

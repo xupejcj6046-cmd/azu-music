@@ -235,7 +235,31 @@ class MainActivity : BaseActivity() {
         playerBottomSheet = findViewById(R.id.player_layout)
 
         // Check all permissions.
-        if (!hasAudioPermission()) {
+        // 阿梓音樂 azu12：第一次打開先出說明頁（畫面準備好時在 reportFullyDrawn 出現），按「開始使用」才要權限
+        if (!hasAudioPermission() &&
+            org.akanework.gramophone.azu.AzuWelcome.shouldShow(this, false)) {
+            azuWelcomePending = true
+            handler.postDelayed(reportFullyDrawnRunnable, 2000)
+        } else if (!hasAudioPermission()) {
+            azuRequestAudioPermission()
+        } else {
+            // If all permissions are granted, we can update library now.
+            if (!this@MainActivity.reader.hadFirstRefresh) {
+                updateLibrary()
+            } else onLibraryLoaded() // <-- when recreating activity due to rotation
+        }
+        // ViewPagerFragment will call reportFullyDrawn itself, for every other fragment we'll handle it
+        // (this will happen on activity recreation with non-empty fragment backstack)
+        if (supportFragmentManager.findFragmentById(R.id.fragment_viewpager) !is ViewPagerFragment)
+            handler.post { maybeReportFullyDrawn() }
+    }
+
+    private var azuWelcomePending = false
+    private var azuWelcomeDialog: androidx.appcompat.app.AlertDialog? = null
+
+    private fun azuRequestAudioPermission() {
+        if (isFinishing || isDestroyed) return
+        run {
             // Ask if was denied.
             ActivityCompat.requestPermissions(
                 this,
@@ -250,16 +274,7 @@ class MainActivity : BaseActivity() {
                     ),
                 PERMISSION_READ_MEDIA_AUDIO,
             )
-        } else {
-            // If all permissions are granted, we can update library now.
-            if (!this@MainActivity.reader.hadFirstRefresh) {
-                updateLibrary()
-            } else onLibraryLoaded() // <-- when recreating activity due to rotation
         }
-        // ViewPagerFragment will call reportFullyDrawn itself, for every other fragment we'll handle it
-        // (this will happen on activity recreation with non-empty fragment backstack)
-        if (supportFragmentManager.findFragmentById(R.id.fragment_viewpager) !is ViewPagerFragment)
-            handler.post { maybeReportFullyDrawn() }
     }
 
     @OptIn(FlowPreview::class, InternalCoroutinesApi::class)
@@ -268,6 +283,15 @@ class MainActivity : BaseActivity() {
     // 阿梓音樂：多選時一次加很多首（原本只收一首）
     fun addToPlaylistDialog(items: List<MediaItem>) {
         val songs = items.mapNotNull { Entry.ofMediaItem(it) }
+        // 阿梓音樂 azu12：CUE 分軌歌加不進清單，跟使用者說一聲
+        val cueSkipped = items.count { org.akanework.gramophone.azu.AzuCue.isCueId(it.mediaId) }
+        if (cueSkipped > 0) {
+            Toast.makeText(this@MainActivity,
+                if (songs.isEmpty()) getString(R.string.azu_cue_no_playlist)
+                else getString(R.string.azu_cue_no_playlist_some, cueSkipped),
+                Toast.LENGTH_LONG).show()
+            if (songs.isEmpty()) return
+        }
         if (songs.isEmpty()) {
             Toast.makeText(
                 this@MainActivity,
@@ -732,10 +756,20 @@ class MainActivity : BaseActivity() {
         handler.removeCallbacks(reportFullyDrawnRunnable)
         if (ready) throw IllegalStateException("ready is already true")
         ready = true
-        // 阿梓音樂：上次閃退過就問要不要把紀錄傳給開發者
-        org.akanework.gramophone.azu.AzuReport.maybeAskAboutCrash(this)
-        // 阿梓音樂 azu8：到 GitHub 查有沒有新版（一天最多一次，有閃退紀錄要問時這次不查）
-        org.akanework.gramophone.azu.AzuUpdateCheck.maybeCheck(this)
+        if (azuWelcomePending) {
+            // 阿梓音樂 azu12：第一次打開：只出說明頁，閃退回報和查新版這次都不跳，免得疊在一起
+            azuWelcomePending = false
+            azuWelcomeDialog = org.akanework.gramophone.azu.AzuWelcome.show(this, firstRun = true) {
+                if (!hasAudioPermission()) azuRequestAudioPermission()
+            }
+        } else {
+            // 阿梓音樂：上次閃退過就問要不要把紀錄傳給開發者
+            org.akanework.gramophone.azu.AzuReport.maybeAskAboutCrash(this)
+            // 阿梓音樂 azu8：到 GitHub 查有沒有新版（一天最多一次，有閃退紀錄要問時這次不查）
+            org.akanework.gramophone.azu.AzuUpdateCheck.maybeCheck(this)
+        }
+        // 阿梓音樂 azu12：CUE 分軌資料夾（有選的話）上次掃描超過 30 分鐘就在背景重掃
+        org.akanework.gramophone.azu.AzuCueIndex.maybeRescanOnStart(this)
         Choreographer.getInstance().postFrameCallback {
             handler.postAtFrontOfQueueAsync {
                 try {
@@ -844,6 +878,9 @@ class MainActivity : BaseActivity() {
     }
 
     override fun onDestroy() {
+        // 阿梓音樂 azu12：轉螢幕時說明頁跟著收掉（不然會留下沒人管的視窗）
+        org.akanework.gramophone.azu.AzuWelcome.dismissQuietly(azuWelcomeDialog)
+        azuWelcomeDialog = null
         // https://github.com/androidx/media/issues/805
         if (needsMissingOnDestroyCallWorkarounds()
             && (getPlayer()?.playWhenReady != true || getPlayer()?.mediaItemCount == 0)

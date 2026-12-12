@@ -244,6 +244,8 @@ class ViewPagerFragment : BaseFragment(true) {
         Toast.makeText(context, R.string.refreshing_wait, Toast.LENGTH_SHORT).show()
         // 先重讀一次（跟上游「快速重新整理」一樣），不用等系統掃描就看得到結果
         activity.updateLibrary {}
+        // 阿梓音樂 azu12：CUE 分軌資料夾也重找一次（有變才會讓曲庫再讀一次）
+        org.akanework.gramophone.azu.AzuCueIndex.rescan(context, force = true)
         CoroutineScope(Dispatchers.Default).launch {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 SdScanner.scanEverything(context, 5000) { progress ->

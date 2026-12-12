@@ -166,4 +166,42 @@
     <string name="azu_eq_preset_rock">搖滾</string>
     <string name="azu_eq_preset_classical">古典</string>
     <string name="azu_eq_preset_jazz">爵士</string>
+    <!-- azu12：CUE 分軌 -->
+    <string name="azu_cue_folders_title">CUE 分軌資料夾</string>
+    <string name="azu_cue_folders_none">還沒選。一個大音檔＋.cue 的原聲帶、同人 CD，選了資料夾才會拆成一首一首</string>
+    <string name="azu_cue_folders_summary">%1$s｜找到 %2$d 份 CUE，拆開 %3$d 個大檔</string>
+    <string name="azu_cue_folders_unreadable">有 %1$d 個資料夾讀不到（可能被移走，或權限被收回），可以移除再重新加</string>
+    <string name="azu_cue_folders_explain">手機的媒體庫不收 .cue 檔，所以要請你選一次放音樂的資料夾（例如「Music」），App 只會讀那個資料夾裡的 .cue，不會改任何檔案。\n\n選好後，有 CUE 的大音檔會拆成一首一首；原本那個大檔就不在列表上出現。</string>
+    <string name="azu_cue_folder_add">新增資料夾</string>
+    <string name="azu_cue_folder_added">已加入，正在找 CUE…找好後列表會自己更新</string>
+    <string name="azu_cue_folder_unsupported">只能選手機或記憶卡裡的資料夾（雲端硬碟之類的不行）</string>
+    <string name="azu_cue_folder_remove">不再讀這個資料夾</string>
+    <string name="azu_cue_folder_remove_explain">只是不再從這裡找 CUE，不會刪任何檔案。這裡的大音檔會變回一整首。</string>
+    <string name="azu_cue_folder_rescan">重新找</string>
+    <string name="azu_cue_rescanning">正在重新找 CUE…</string>
+    <string name="azu_cue_no_playlist">CUE 分軌的歌不能加進播放清單（清單只能記整個檔案）</string>
+    <string name="azu_cue_no_playlist_some">已略過 %1$d 首 CUE 分軌的歌（清單只能記整個檔案）</string>
+    <string name="azu_cue_no_favorite">CUE 分軌的歌不能加到最愛（最愛只能記整個檔案）</string>
+    <string name="azu_cue_no_pick">CUE 分軌的歌是大檔的一段，不能單獨選。請選一般的歌</string>
+    <string name="azu_cue_delete_skipped">有 %d 個 CUE 大檔裡還有別的歌手／專輯的歌，這些大檔沒有刪</string>
+    <string name="azu_lyrics_empty_detail_cue">・這首是 CUE 分軌的歌，不讀大檔的內嵌歌詞和 .lrc（那是整張的）\n・%1$s</string>
+    <!-- azu12：第一次開啟的說明頁 -->
+    <string name="azu_welcome_title">歡迎使用阿梓音樂</string>
+    <string name="azu_welcome_perm_title">要開哪些權限</string>
+    <string name="azu_welcome_perm_body">・音樂和音訊（必要）：讀手機裡的歌。只讀，不會改，也不會上傳。\n・通知：不用另外開，播放控制本來就會出現在通知列和鎖定畫面。\n・相片：用不到。只有在「設定 → 行為」打開「增強專輯封面載入」才會問，用來讀資料夾裡的封面圖。</string>
+    <string name="azu_welcome_perm_body_old">・存取檔案（必要）：讀手機裡的歌。只讀，不會改，也不會上傳。</string>
+    <string name="azu_welcome_works_title">「作品」分頁怎麼用</string>
+    <string name="azu_welcome_works_body">歌名、專輯或檔名裡同時有作品名和 OP／ED 的歌，會自動照作品分類，列表上也會標「OP1」「ED」。例如檔名「[東京喰種] OP1 unravel」、專輯「TVアニメ『葬送のフリーレン』」。不用自己整理。</string>
+    <string name="azu_welcome_lyrics_title">自動抓歌詞要網路</string>
+    <string name="azu_welcome_lyrics_body">預設關閉。打開後，歌曲沒有歌詞時會上網到 LRCLIB 歌詞庫找，只送歌名、歌手、專輯和長度。在「設定 → 歌詞」打開或關掉，也可以設定成只在 Wi-Fi 抓。</string>
+    <string name="azu_welcome_cue_title">一個大檔＋.cue 的原聲帶</string>
+    <string name="azu_welcome_cue_body">到「設定 → 行為 → CUE 分軌資料夾」選一次放音樂的資料夾，就會拆成一首一首。</string>
+    <string name="azu_welcome_start">開始使用</string>
+    <string name="azu_welcome_close">知道了</string>
+    <string name="azu_welcome_pref_title">使用說明</string>
+    <string name="azu_welcome_pref_summary">權限、作品分頁、自動抓歌詞、CUE 分軌</string>
+    <!-- azu12：贊助 -->
+    <string name="azu_donate_category">贊助</string>
+    <string name="azu_donate_kofi">Ko-fi 贊助</string>
+    <string name="azu_donate_ecpay">綠界贊助（台灣：信用卡／超商／ATM）</string>
 </resources>

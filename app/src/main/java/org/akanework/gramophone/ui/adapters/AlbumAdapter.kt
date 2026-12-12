@@ -25,11 +25,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.akanework.gramophone.R
-import org.akanework.gramophone.logic.getFile
-import org.akanework.gramophone.logic.requireMediaStoreId
 import org.akanework.gramophone.ui.MainActivity
 import org.akanework.gramophone.ui.fragments.GeneralSubFragment
 import uk.akane.libphonograph.items.Album
@@ -97,9 +96,17 @@ class AlbumAdapter(
 
                 R.id.delete -> {
                     CoroutineScope(Dispatchers.Default).launch {
+                        // 阿梓音樂 azu12：CUE 分軌歌換成大檔；大檔還有別的歌手／專輯的分軌就不刪
+                        val (files, cueSkipped) = org.akanework.gramophone.azu.AzuCueIndex.filesToDelete(
+                            item.songList, mainActivity.reader.songListFlow.first())
+                        if (cueSkipped > 0) withContext(Dispatchers.Main) {
+                            android.widget.Toast.makeText(context, context.getString(
+                                R.string.azu_cue_delete_skipped, cueSkipped), android.widget.Toast.LENGTH_LONG).show()
+                        }
+                        if (files.isEmpty()) return@launch
                         val res = ItemManipulator.deleteSongs(
                             mainActivity,
-                            item.songList.map { it.getFile()!! to it.requireMediaStoreId() }
+                            files
                         )
                         if (res != null) {
                             withContext(Dispatchers.Main) {

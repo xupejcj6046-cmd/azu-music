@@ -40,6 +40,11 @@ class SongPickerActivity : PickerActivity<MediaItem>() {
     override fun getTitleStr() = getString(R.string.picker_activity)
 
     fun onSelected(item: MediaItem) {
+        // 阿梓音樂 azu12：CUE 分軌歌是大檔的一段，交出去會變成整張大檔
+        if (org.akanework.gramophone.azu.AzuCue.isCueId(item.mediaId)) {
+            android.widget.Toast.makeText(this, R.string.azu_cue_no_pick, android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
         setResult(RESULT_OK, Intent().apply {
             setDataAndType(ContentUris.withAppendedId(
                 MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,

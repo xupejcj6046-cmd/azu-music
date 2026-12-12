@@ -1488,7 +1488,8 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
             // TODO: allow multiple lyric files/tags combining them for translations...maybe?
             val format = tracks.getFirstSelectedTrackFormatByType(C.TRACK_TYPE_AUDIO)
             var lrc: SemanticLyrics? = null
-            if (format != null) {
+            // 阿梓音樂 azu12：CUE 分軌歌不讀大檔的內嵌歌詞和同名 .lrc（那是整張的），直接上網抓
+            if (format != null && !org.akanework.gramophone.azu.AzuCueIndex.isCueTrack(mediaItem)) {
                 lrc = loadAndParseLyricsFile(
                     applicationContext,
                     mediaItem?.getFile(),
@@ -2090,7 +2091,8 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
         mediaItems: List<MediaItem>
     ): ListenableFuture<List<MediaItem>> = lifecycleScope.future(Dispatchers.Default) {
         val expanded = libraryTreeLoader.addMediaItems(mediaItems).await()
-        mapMediaItemsForFavorites(expanded.mediaItems)
+        // 阿梓音樂 azu12：CUE 分軌歌一定要帶剪輯（外部控制加進來的可能沒有）
+        mapMediaItemsForFavorites(expanded.mediaItems.map { org.akanework.gramophone.azu.AzuCueIndex.ensureClipping(it) })
     }
 
     override fun onSetMediaItems(
@@ -2101,7 +2103,7 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
         startPositionMs: Long
     ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = lifecycleScope.future(Dispatchers.Default) {
         val expanded = libraryTreeLoader.addMediaItems(mediaItems).await()
-        val mapped = mapMediaItemsForFavorites(expanded.mediaItems)
+        val mapped = mapMediaItemsForFavorites(expanded.mediaItems.map { org.akanework.gramophone.azu.AzuCueIndex.ensureClipping(it) })
         MediaSession.MediaItemsWithStartPosition(mapped, expanded.startIndex ?: startIndex, startPositionMs)
     }
 }

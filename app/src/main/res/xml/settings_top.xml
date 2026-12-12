@@ -100,6 +100,14 @@
         android:summary="@string/azu_report_summary"
         android:title="@string/azu_report_title" />
 
+    <!-- 阿梓音樂 azu12：再看一次第一次開啟的說明頁 -->
+    <Preference
+        android:icon="@drawable/ic_article"
+        android:key="azu_welcome"
+        android:layout="@layout/preference_basic"
+        android:summary="@string/azu_welcome_pref_summary"
+        android:title="@string/azu_welcome_pref_title" />
+
     <Preference
         android:icon="@drawable/ic_info"
         android:key="about"

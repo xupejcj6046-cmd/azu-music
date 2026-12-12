@@ -40,6 +40,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewPropertyAnimator
 import android.view.WindowInsets
+import android.widget.Toast
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.CheckBox
@@ -1490,6 +1491,14 @@ class FullBottomSheet
     }
 
     override fun onCheckedChanged(button: MaterialButton?, isChecked: Boolean) {
+        // 阿梓音樂 azu12：CUE 分軌歌不能加最愛（最愛是播放清單，只能記整個檔案）→ 按鈕彈回去
+        if (org.akanework.gramophone.azu.AzuCue.isCueId(instance?.currentMediaItem?.mediaId)) {
+            Toast.makeText(context, R.string.azu_cue_no_favorite, Toast.LENGTH_SHORT).show()
+            bottomSheetFavoriteButton.removeOnCheckedChangeListener(this)
+            bottomSheetFavoriteButton.isChecked = !isChecked
+            bottomSheetFavoriteButton.addOnCheckedChangeListener(this)
+            return
+        }
         instance?.currentMediaItem?.let { song ->
             val entry = Entry.ofMediaItem(song)
             if (entry != null)

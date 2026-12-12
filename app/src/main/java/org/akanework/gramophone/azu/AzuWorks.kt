@@ -19,7 +19,9 @@ object AzuWorks {
 
     fun workOf(item: MediaItem): AzuAnimeWork.Work? {
         val md = item.mediaMetadata
-        val fileName = md.extras?.getString(EXTRA_FILE)?.let { File(it).name }
+        // 阿梓音樂 azu12：CUE 分軌歌的檔名是整張大檔的，不拿來判斷作品
+        val fileName = if (AzuCue.isCueId(item.mediaId)) null
+            else md.extras?.getString(EXTRA_FILE)?.let { File(it).name }
         return AzuAnimeWork.parse(
             md.title?.toString(), md.albumTitle?.toString(), md.genre?.toString(), fileName
         )

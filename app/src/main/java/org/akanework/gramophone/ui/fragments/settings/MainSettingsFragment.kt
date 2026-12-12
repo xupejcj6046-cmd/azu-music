@@ -66,6 +66,11 @@ class MainSettingsFragment : BasePreferenceFragment() {
                 org.akanework.gramophone.azu.AzuReport.showEditor(requireActivity())
             }
 
+            "azu_welcome" -> {
+                // 阿梓音樂 azu12：再看一次說明頁（只是看，不會要權限）
+                org.akanework.gramophone.azu.AzuWelcome.show(requireActivity(), firstRun = false)
+            }
+
             "about" -> {
                 startActivity(AboutSettingsActivity::class.java)
             }

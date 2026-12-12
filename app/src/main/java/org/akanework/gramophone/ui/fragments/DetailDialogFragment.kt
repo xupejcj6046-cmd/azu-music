@@ -58,8 +58,12 @@ class DetailDialogFragment : BaseFragment(false) {
         rootView.findViewById<MaterialToolbar>(R.id.topAppBar).setNavigationOnClickListener {
             requireActivity().supportFragmentManager.popBackStack()
         }
-        val id = requireArguments().getString("Id")?.toMediaStoreId()
-        val mediaItem = runBlocking { mainActivity.reader.idMapFlow.map { it[id] }.first() }
+        val idStr = requireArguments().getString("Id")
+        val id = idStr?.toMediaStoreId()
+        // 阿梓音樂 azu12：CUE 分軌歌用這一首自己的資料（檔案資訊就是大檔的）
+        val mediaItem = if (org.akanework.gramophone.azu.AzuCue.isCueId(idStr))
+            runBlocking { mainActivity.reader.songListFlow.first().find { it.mediaId == idStr } }
+        else runBlocking { mainActivity.reader.idMapFlow.map { it[id] }.first() }
         if (mediaItem == null) {
             parentFragmentManager.popBackStack()
             return null

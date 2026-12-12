@@ -307,6 +307,12 @@ class SongAdapter(
             for (id in listOf(R.id.album, R.id.artist, R.id.rename, R.id.details, R.id.delete, R.id.share, R.id.add_to_playlist))
                 popupMenu.menu.removeItem(id)
         }
+        // 阿梓音樂 azu12：CUE 分軌歌是大檔的一段——刪除、改檔名、分享都會作用在整張大檔，
+        // 播放清單只能記整個檔案，所以拿掉這幾項。
+        if (org.akanework.gramophone.azu.AzuCue.isCueId(item.mediaId)) {
+            for (id in listOf(R.id.rename, R.id.delete, R.id.share, R.id.add_to_playlist))
+                popupMenu.menu.removeItem(id)
+        }
 
         popupMenu.setOnMenuItemClickListener { it1 ->
             when (it1.itemId) {

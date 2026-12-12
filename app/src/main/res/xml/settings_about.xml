@@ -40,6 +40,33 @@
 
     </PreferenceCategory>
 
+    <!-- 阿梓音樂 azu12：贊助（點了交給瀏覽器開） -->
+    <PreferenceCategory
+        android:layout="@layout/preference_category_md"
+        android:title="@string/azu_donate_category">
+
+        <org.akanework.gramophone.ui.components.NoAppFallbackPreference
+            android:layout="@layout/preference_basic"
+            android:summary="https://ko-fi.com/azucatcom"
+            android:title="@string/azu_donate_kofi"
+            app:iconSpaceReserved="false">
+            <intent
+                android:action="android.intent.action.VIEW"
+                android:data="https://ko-fi.com/azucatcom" />
+        </org.akanework.gramophone.ui.components.NoAppFallbackPreference>
+
+        <org.akanework.gramophone.ui.components.NoAppFallbackPreference
+            android:layout="@layout/preference_basic"
+            android:summary="https://p.ecpay.com.tw/12F3153"
+            android:title="@string/azu_donate_ecpay"
+            app:iconSpaceReserved="false">
+            <intent
+                android:action="android.intent.action.VIEW"
+                android:data="https://p.ecpay.com.tw/12F3153" />
+        </org.akanework.gramophone.ui.components.NoAppFallbackPreference>
+
+    </PreferenceCategory>
+
     <PreferenceCategory
         android:layout="@layout/preference_category_md"
         android:title="@string/settings_category_basic_info">

@@ -171,4 +171,42 @@ Still missing? Check Settings → Behaviour for the minimum length and blocked f
     <string name="azu_eq_preset_rock">Rock</string>
     <string name="azu_eq_preset_classical">Classical</string>
     <string name="azu_eq_preset_jazz">Jazz</string>
+    <!-- azu12: CUE sheets -->
+    <string name="azu_cue_folders_title">CUE sheet folders</string>
+    <string name="azu_cue_folders_none">None yet. Pick a folder to split \"one big file + .cue\" albums into tracks</string>
+    <string name="azu_cue_folders_summary">%1$s | %2$d CUE sheets found, %3$d files split</string>
+    <string name="azu_cue_folders_unreadable">%1$d folder(s) can\'t be read (moved, or access revoked). Remove and add again</string>
+    <string name="azu_cue_folders_explain">Android\'s media library doesn\'t include .cue files, so please pick the folder where your music is (for example \"Music\") once. The app only reads .cue files in that folder and never changes any file.\n\nAfterwards, big audio files with a CUE sheet are split into tracks, and the big file itself is hidden from the lists.</string>
+    <string name="azu_cue_folder_add">Add folder</string>
+    <string name="azu_cue_folder_added">Added. Looking for CUE sheets… the lists update when done</string>
+    <string name="azu_cue_folder_unsupported">Only folders on the phone or SD card are supported (not cloud storage)</string>
+    <string name="azu_cue_folder_remove">Stop reading this folder</string>
+    <string name="azu_cue_folder_remove_explain">This only stops looking for CUE sheets here. No file is deleted. Big files here become single tracks again.</string>
+    <string name="azu_cue_folder_rescan">Rescan</string>
+    <string name="azu_cue_rescanning">Looking for CUE sheets again…</string>
+    <string name="azu_cue_no_playlist">CUE tracks can\'t be added to playlists (playlists can only store whole files)</string>
+    <string name="azu_cue_no_playlist_some">Skipped %1$d CUE track(s) (playlists can only store whole files)</string>
+    <string name="azu_cue_no_favorite">CUE tracks can\'t be added to favorites (favorites can only store whole files)</string>
+    <string name="azu_cue_no_pick">A CUE track is part of a bigger file and can\'t be picked on its own. Please pick a normal song</string>
+    <string name="azu_cue_delete_skipped">%d CUE file(s) also hold tracks of other artists or albums, so they were not deleted</string>
+    <string name="azu_lyrics_empty_detail_cue">• This is a CUE track: embedded lyrics and .lrc files of the big file are not used (they cover the whole album)\n• %1$s</string>
+    <!-- azu12: first-run guide -->
+    <string name="azu_welcome_title">Welcome to 阿梓音樂</string>
+    <string name="azu_welcome_perm_title">Permissions</string>
+    <string name="azu_welcome_perm_body">• Music and audio (required): to read the songs on your phone. Read-only; nothing is changed or uploaded.\n• Notifications: not needed. Playback controls appear in the notification shade and lock screen anyway.\n• Photos: not needed. Only asked if you turn on \"Enhanced album cover loading\" in Settings → Behavior, to read cover images in folders.</string>
+    <string name="azu_welcome_perm_body_old">• Storage (required): to read the songs on your phone. Read-only; nothing is changed or uploaded.</string>
+    <string name="azu_welcome_works_title">The \"Works\" tab</string>
+    <string name="azu_welcome_works_body">Songs whose title, album or file name contains both a work (anime) name and OP/ED are grouped by work automatically, and lists show tags like \"OP1\". For example a file named \"[Tokyo Ghoul] OP1 unravel\". No manual sorting needed.</string>
+    <string name="azu_welcome_lyrics_title">Automatic lyrics need internet</string>
+    <string name="azu_welcome_lyrics_body">Off by default. When turned on and a song has no lyrics, the app looks them up on LRCLIB, sending only the title, artist, album and length. Turn it on or off, or limit it to Wi-Fi, in Settings → Lyrics.</string>
+    <string name="azu_welcome_cue_title">Albums as one big file + .cue</string>
+    <string name="azu_welcome_cue_body">Pick your music folder once in Settings → Behavior → CUE sheet folders, and they are split into tracks.</string>
+    <string name="azu_welcome_start">Get started</string>
+    <string name="azu_welcome_close">Got it</string>
+    <string name="azu_welcome_pref_title">Guide</string>
+    <string name="azu_welcome_pref_summary">Permissions, Works tab, automatic lyrics, CUE sheets</string>
+    <!-- azu12: support -->
+    <string name="azu_donate_category">Support</string>
+    <string name="azu_donate_kofi">Support on Ko-fi</string>
+    <string name="azu_donate_ecpay">ECPay (Taiwan: credit card / convenience store / ATM)</string>
 </resources>

@@ -131,7 +131,8 @@ class SearchSuggestionsProvider : ContentProvider() {
             SearchManager.SUGGEST_COLUMN_AUDIO_CHANNEL_CONFIG,
             SearchManager.SUGGEST_COLUMN_LAST_ACCESS_HINT,
             SearchManager.SUGGEST_COLUMN_FLAGS))
-        songs.forEach {
+        // 阿梓音樂 azu12：CUE 分軌歌沒有自己的 MediaStore id（只能指到整張大檔），不放進搜尋建議
+        songs.filterNot { org.akanework.gramophone.azu.AzuCue.isCueId(it.mediaId) }.forEach {
             cursor.addRow(arrayOf(
                 it.requireMediaStoreId(),
                 it.mediaMetadata.title,

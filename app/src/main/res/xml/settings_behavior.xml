@@ -38,6 +38,13 @@
             android:title="@string/settings_blacklist_folder"
             app:iconSpaceReserved="false" />
 
+        <!-- 阿梓音樂 azu12：CUE 分軌要讀的資料夾（系統選資料夾畫面，唯讀） -->
+        <Preference
+            android:key="azu_cue_folders"
+            android:layout="@layout/preference_basic"
+            android:title="@string/azu_cue_folders_title"
+            app:iconSpaceReserved="false" />
+
     </PreferenceCategory>
 
     <PreferenceCategory
