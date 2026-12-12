@@ -149,6 +149,10 @@ git clone --recursive https://github.com/xupejcj6046-cmd/azu-music.git
 
 需要 JDK 21 和 Android SDK。Windows 可以用 `azu-build.ps1`（`-Debug` 出測試版）；其他系統用 `./gradlew :app:assembleDebug`。正式版要自備簽章金鑰（不在這個倉庫裡）。
 
+## 贊助
+
+覺得好用的話，可以到 [Ko-fi 請我喝杯咖啡](https://ko-fi.com/azucatcom)。不贊助也能使用全部功能。
+
 ## 授權
 
 - 本專案與原版 Gramophone 一樣採用 **GNU General Public License v3.0**，全文見 [LICENSE](./LICENSE)。
