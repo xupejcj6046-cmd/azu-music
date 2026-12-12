@@ -153,6 +153,8 @@ git clone --recursive https://github.com/xupejcj6046-cmd/azu-music.git
 
 覺得好用的話，可以到 [Ko-fi 請我喝杯咖啡](https://ko-fi.com/azucatcom)。不贊助也能使用全部功能。
 
+台灣用戶也可以用[綠界贊助](https://p.ecpay.com.tw/12F3153)（信用卡／超商代碼／ATM）。
+
 ## 授權
 
 - 本專案與原版 Gramophone 一樣採用 **GNU General Public License v3.0**，全文見 [LICENSE](./LICENSE)。
