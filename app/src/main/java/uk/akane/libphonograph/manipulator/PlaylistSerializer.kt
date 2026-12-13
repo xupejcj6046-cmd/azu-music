@@ -1210,9 +1210,14 @@ object PlaylistSerializer {
             // https://learn.microsoft.com/en-us/previous-versions/windows/desktop/wmp/media-element
             fun ofWpl(file: List<Uri>, contentId: String?, trackingId: String?) =
                 Entry(file, contentId = contentId, trackingId = trackingId)
-            // 阿梓音樂 azu12：CUE 分軌歌不能進播放清單／最愛（清單只能記檔案路徑，記了等於整張大檔）
-            fun ofMediaItem(song: MediaItem) = if (org.akanework.gramophone.azu.AzuCue.isCueId(song.mediaId)) null
-                else song.getFile()?.let { Entry(listOf(it.toUriCompat())) }?.copyFromMediaItem(song)
+            // 阿梓音樂 azu13：CUE 分軌歌記成「大檔路徑＋#AZUCUE:軌號」（別的播放器看到的是整張大檔）
+            fun ofMediaItem(song: MediaItem): Entry? {
+                val cueTrack = org.akanework.gramophone.azu.AzuCue.parseId(song.mediaId)?.track
+                return song.getFile()?.let {
+                    Entry(listOf(it.toUriCompat()), associatedComments = cueTrack?.let { t ->
+                        listOf(org.akanework.gramophone.azu.AzuCue.m3uComment(t)) })
+                }?.copyFromMediaItem(song)
+            }
         }
         val preferredLocation
             get() = locations.first()
@@ -1224,9 +1229,15 @@ object PlaylistSerializer {
         fun updateFromMediaItem(pathMap: Map<String, MediaItem>?) =
             resolveMediaItem(pathMap)?.let { copyFromMediaItem(it) } ?: this
         // TODO: add basic xspf (maybe for extm3u or pls too?) content resolving
+        /** 阿梓音樂 azu13：CUE 分軌歌的軌號（一般歌 null） */
+        val azuCueTrack: Int?
+            get() = org.akanework.gramophone.azu.AzuCue.trackFromComments(associatedComments)
         fun resolveMediaItem(pathMap: Map<String, MediaItem>?) =
             locations.filter { it.scheme == "file" }.firstNotNullOfOrNull { link ->
-                pathMap!![link.toFile().absolutePath]
+                val path = link.toFile().absolutePath
+                // 分軌歌先找那一軌；找不到（CUE 資料夾移除了、那一軌不見了）退回整個大檔
+                azuCueTrack?.let { pathMap!![org.akanework.gramophone.azu.AzuCue.pathKey(path, it)] }
+                    ?: pathMap!![path]
             }
         // TODO: support multiple location before shipping Reader2
         fun resolveMediaItem2(pathMapFlow: Flow<IncrementalMap<String, MediaItem>>) =
@@ -1252,6 +1263,11 @@ object PlaylistSerializer {
         )
 
         fun fuzzyEquals(other: Entry): Boolean {
+            // 阿梓音樂 azu13：同一個大檔的不同分軌不算同一首（取消最愛時才不會整張一起拿掉）。
+            // 要拿掉的是整個大檔（沒有軌號，例如 CUE 資料夾移除後退回整張）就照路徑，連同分軌一起拿掉，
+            // 不然愛心亮著卻取消不了
+            val track = azuCueTrack
+            if (track != null && track != other.azuCueTrack) return false
             return locations.find { other.locations.contains(it) } != null
         }
     }

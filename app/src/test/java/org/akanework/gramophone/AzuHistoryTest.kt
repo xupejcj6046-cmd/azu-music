@@ -29,6 +29,16 @@ class AzuHistoryTest {
     }
 
     @Test
+    fun legacyCueIdsMergeIntoNewIds() {
+        // azu13：azu12 記下的分軌 id 帶起訖時間，改過 .cue 後同一首會有兩個舊 id → 都併成新 id
+        val list = listOf("AzuCue:9:2:20000:45000", "MediaStore:1", "AzuCue:9:2:21000:46000", "AzuCue:9:2")
+        assertEquals(listOf("AzuCue:9:2", "MediaStore:1"), AzuHistory.canonicalList(list))
+        val m = linkedMapOf("AzuCue:9:2:20000:45000" to 3, "MediaStore:1" to 2, "AzuCue:9:2:21000:46000" to 4)
+        assertEquals(mapOf("AzuCue:9:2" to 7, "MediaStore:1" to 2), AzuHistory.canonicalMap(m))
+        assertEquals(listOf("AzuCue:9:2", "MediaStore:1"), AzuHistory.top(AzuHistory.canonicalMap(m), 5))
+    }
+
+    @Test
     fun countsCapDropsLeastPlayedButKeepsCurrent() {
         var m = mapOf("a" to 5, "b" to 1, "c" to 3)
         m = AzuHistory.bumpCount(m, "new", 3)

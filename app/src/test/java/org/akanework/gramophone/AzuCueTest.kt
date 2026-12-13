@@ -168,21 +168,70 @@ class AzuCueTest {
 
     @Test
     fun mediaIdRoundTrip() {
-        val id = AzuCue.mediaIdOf(123, 2, 20_000, 45_000)
-        assertEquals("AzuCue:123:2:20000:45000", id)
-        assertEquals(AzuCue.CueId(123, 2, 20_000, 45_000), AzuCue.parseId(id))
-        assertEquals(AzuCue.CueId(123, 3, 45_000, -1), AzuCue.parseId(AzuCue.mediaIdOf(123, 3, 45_000, -1)))
+        // azu13：id 不帶起訖時間，改了 .cue 的時間 id 也不變
+        val id = AzuCue.mediaIdOf(123, 2)
+        assertEquals("AzuCue:123:2", id)
+        assertEquals(AzuCue.CueId(123, 2), AzuCue.parseId(id))
         assertTrue(AzuCue.isCueId(id))
         assertEquals(123L, AzuCue.mediaStoreIdOf(id))
         assertEquals(77L, AzuCue.mediaStoreIdOf("MediaStore:77"))
         assertNull(AzuCue.mediaStoreIdOf("Subsonic:abc"))
+        // azu12 的舊 id（帶時間）還認得，時間放在 legacy 欄位
+        assertEquals(AzuCue.CueId(123, 2, 20_000, 45_000), AzuCue.parseId("AzuCue:123:2:20000:45000"))
+        assertEquals(AzuCue.CueId(123, 3, 45_000, -1), AzuCue.parseId("AzuCue:123:3:45000:-1"))
+        assertEquals(123L, AzuCue.mediaStoreIdOf("AzuCue:123:3:45000:-1"))
         // 壞掉的 id 一律當不是分軌（不剪）
         assertNull(AzuCue.parseId("AzuCue:123:2:20000"))
+        assertNull(AzuCue.parseId("AzuCue:123"))
+        assertNull(AzuCue.parseId("AzuCue:x:2"))
         assertNull(AzuCue.parseId("AzuCue:x:2:0:100"))
         assertNull(AzuCue.parseId("AzuCue:1:2:500:100")) // 結束比開始早
         assertNull(AzuCue.parseId("AzuCue:1:2:-5:100"))
         assertNull(AzuCue.parseId("MediaStore:1"))
         assertNull(AzuCue.parseId(null))
+    }
+
+    @Test
+    fun canonicalIdMergesLegacyIds() {
+        // 舊 id 不管時間是多少，都換成同一個新 id
+        assertEquals("AzuCue:123:2", AzuCue.canonicalId("AzuCue:123:2:20000:45000"))
+        assertEquals("AzuCue:123:2", AzuCue.canonicalId("AzuCue:123:2:21000:46000"))
+        assertEquals("AzuCue:123:2", AzuCue.canonicalId("AzuCue:123:2"))
+        // 一般歌、壞掉的 id 原樣
+        assertEquals("MediaStore:5", AzuCue.canonicalId("MediaStore:5"))
+        assertEquals("AzuCue:bad", AzuCue.canonicalId("AzuCue:bad"))
+    }
+
+    @Test
+    fun splitRejectsDuplicateTrackNumbers() {
+        // 軌號是分軌歌的身分，同一個大檔裡重複 → 分不出誰是誰，不拆
+        val dup = AzuCue.CueFile("a.flac", listOf(
+            AzuCue.Track(1, null, null, null, null, 0),
+            AzuCue.Track(2, null, null, null, null, 10_000),
+            AzuCue.Track(2, null, null, null, null, 20_000)))
+        assertNull(AzuCue.split(dup, null))
+        // 改了時間、軌號沒變 → 同樣的軌號
+        val moved = AzuCue.CueFile("a.flac", listOf(
+            AzuCue.Track(1, null, null, null, null, 0),
+            AzuCue.Track(2, null, null, null, null, 12_345)))
+        assertEquals(listOf(1, 2), AzuCue.split(moved, null)!!.map { it.number })
+        assertEquals(12_345L, AzuCue.split(moved, null)!![1].startMs)
+    }
+
+    @Test
+    fun m3uTagAndPathKey() {
+        assertEquals("#AZUCUE:7", AzuCue.m3uComment(7))
+        assertEquals(7, AzuCue.trackFromComments(listOf("#EXTALB:x", "#AZUCUE:7")))
+        assertEquals(7, AzuCue.trackFromComments(listOf("  #AZUCUE: 7 ")))
+        assertNull(AzuCue.trackFromComments(listOf("#AZUCUE:x", "#EXTINF:1,a")))
+        assertNull(AzuCue.trackFromComments(null))
+        assertNull(AzuCue.trackFromComments(emptyList()))
+        val key = AzuCue.pathKey("/storage/emulated/0/Music/a.flac", 3)
+        assertTrue(AzuCue.isPathKey(key))
+        assertTrue(!AzuCue.isPathKey("/storage/emulated/0/Music/a.flac"))
+        // 跟其他軌、其他檔的鍵都不一樣
+        assertTrue(key != AzuCue.pathKey("/storage/emulated/0/Music/a.flac", 30))
+        assertTrue(key != AzuCue.pathKey("/storage/emulated/0/Music/a.flac3", 0))
     }
 
     @Test

@@ -51,6 +51,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.akanework.gramophone.BuildConfig
 import org.akanework.gramophone.R
+import org.akanework.gramophone.azu.AzuSheetState
 import org.akanework.gramophone.logic.clone
 import org.akanework.gramophone.logic.fadOutAnimation
 import org.akanework.gramophone.logic.ui.MyBottomSheetBehavior
@@ -377,25 +378,21 @@ class PlayerBottomSheet private constructor(
         mediaItem: MediaItem?,
         reason: Int,
     ) {
-        val shouldBeHidden = (instance?.mediaItemCount ?: 0) <= 0 || !visible
         CoroutineScope(Dispatchers.Main).launch {
             while (standardBottomSheetBehavior?.state == BottomSheetBehavior.STATE_SETTLING) {
                 delay(100)
             }
             doOnLayout {
-                val state = standardBottomSheetBehavior?.state
-                val newState = if (!shouldBeHidden) {
-                    if (state != BottomSheetBehavior.STATE_EXPANDED
-                        && state != BottomSheetBehavior.STATE_COLLAPSED) {
-                        BottomSheetBehavior.STATE_COLLAPSED
-                    } else null
-                } else {
-                    BottomSheetBehavior.STATE_HIDDEN
-                }
-                // if we are destroyed after onMediaItemTransition but before this runs,
-                // standardBottomSheetBehavior will be null
-                if (newState != null) {
-                    standardBottomSheetBehavior?.state = newState
+                // 阿梓音樂 azu13：再排一輪才判斷，佇列數量也到那時才看（原因見 AzuSheetState）
+                post {
+                    val shouldBeHidden = (instance?.mediaItemCount ?: 0) <= 0 || !visible
+                    val newState = AzuSheetState.target(
+                        shouldBeHidden, standardBottomSheetBehavior?.state)
+                    // if we are destroyed after onMediaItemTransition but before this runs,
+                    // standardBottomSheetBehavior will be null
+                    if (newState != null) {
+                        standardBottomSheetBehavior?.state = newState
+                    }
                 }
             }
         }

@@ -179,9 +179,6 @@
     <string name="azu_cue_folder_remove_explain">只是不再從這裡找 CUE，不會刪任何檔案。這裡的大音檔會變回一整首。</string>
     <string name="azu_cue_folder_rescan">重新找</string>
     <string name="azu_cue_rescanning">正在重新找 CUE…</string>
-    <string name="azu_cue_no_playlist">CUE 分軌的歌不能加進播放清單（清單只能記整個檔案）</string>
-    <string name="azu_cue_no_playlist_some">已略過 %1$d 首 CUE 分軌的歌（清單只能記整個檔案）</string>
-    <string name="azu_cue_no_favorite">CUE 分軌的歌不能加到最愛（最愛只能記整個檔案）</string>
     <string name="azu_cue_no_pick">CUE 分軌的歌是大檔的一段，不能單獨選。請選一般的歌</string>
     <string name="azu_cue_delete_skipped">有 %d 個 CUE 大檔裡還有別的歌手／專輯的歌，這些大檔沒有刪</string>
     <string name="azu_lyrics_empty_detail_cue">・這首是 CUE 分軌的歌，不讀大檔的內嵌歌詞和 .lrc（那是整張的）\n・%1$s</string>
@@ -202,6 +199,6 @@
     <string name="azu_welcome_pref_summary">權限、作品分頁、自動抓歌詞、CUE 分軌</string>
     <!-- azu12：贊助 -->
     <string name="azu_donate_category">贊助</string>
-    <string name="azu_donate_kofi">Ko-fi 贊助</string>
+    <string name="azu_donate_kofi">請我喝杯咖啡</string>
     <string name="azu_donate_ecpay">綠界贊助（台灣：信用卡／超商／ATM）</string>
 </resources>

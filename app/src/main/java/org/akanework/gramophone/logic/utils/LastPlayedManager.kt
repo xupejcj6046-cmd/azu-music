@@ -57,7 +57,7 @@ import uk.akane.libphonograph.items.modifiedDate
 import java.nio.charset.StandardCharsets
 
 class LastPlayedManager(
-    context: Context,
+    private val context: Context, // 阿梓音樂 azu13：還原佇列時要查 CUE 索引
     private val controller: EndedWorkaroundPlayer
 ) {
 
@@ -311,7 +311,7 @@ class LastPlayedManager(
                                 )
                                 .build()
                                 // 阿梓音樂 azu12：存檔沒存剪輯，CUE 分軌歌照 mediaId 補回來
-                                .let { org.akanework.gramophone.azu.AzuCueIndex.ensureClipping(it) }
+                                .let { org.akanework.gramophone.azu.AzuCueIndex.ensureClipping(context, it) }
                         },
                     lastPlayedIdx,
                     lastPlayedPos,

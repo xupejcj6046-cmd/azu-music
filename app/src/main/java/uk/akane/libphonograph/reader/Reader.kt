@@ -18,6 +18,7 @@
 package uk.akane.libphonograph.reader
 
 import org.akanework.gramophone.azu.AzuArtists
+import org.akanework.gramophone.azu.AzuCue
 import org.akanework.gramophone.azu.AzuCueIndex
 import org.akanework.gramophone.azu.AzuText
 
@@ -477,6 +478,10 @@ internal object Reader {
                 val album = song.mediaMetadata.albumTitle?.toString()
                 val genre = song.mediaMetadata.genre?.toString()
                 val year = song.mediaMetadata.releaseYear
+                // 阿梓音樂 azu13：播放清單／最愛裡的分軌歌用「大檔路徑＋軌號」對回這一首
+                if (azuCueTracks != null) AzuCue.parseId(song.mediaId)?.let { cid ->
+                    pathMap?.put(AzuCue.pathKey(path, cid.track), song)
+                }
                 songs.add(song)
                 if (azuNames.isEmpty()) {
                     (artistMap?.getOrPut(artistId) {

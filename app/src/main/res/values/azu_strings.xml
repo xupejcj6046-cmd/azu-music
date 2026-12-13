@@ -184,9 +184,6 @@ Still missing? Check Settings → Behaviour for the minimum length and blocked f
     <string name="azu_cue_folder_remove_explain">This only stops looking for CUE sheets here. No file is deleted. Big files here become single tracks again.</string>
     <string name="azu_cue_folder_rescan">Rescan</string>
     <string name="azu_cue_rescanning">Looking for CUE sheets again…</string>
-    <string name="azu_cue_no_playlist">CUE tracks can\'t be added to playlists (playlists can only store whole files)</string>
-    <string name="azu_cue_no_playlist_some">Skipped %1$d CUE track(s) (playlists can only store whole files)</string>
-    <string name="azu_cue_no_favorite">CUE tracks can\'t be added to favorites (favorites can only store whole files)</string>
     <string name="azu_cue_no_pick">A CUE track is part of a bigger file and can\'t be picked on its own. Please pick a normal song</string>
     <string name="azu_cue_delete_skipped">%d CUE file(s) also hold tracks of other artists or albums, so they were not deleted</string>
     <string name="azu_lyrics_empty_detail_cue">• This is a CUE track: embedded lyrics and .lrc files of the big file are not used (they cover the whole album)\n• %1$s</string>
@@ -207,6 +204,6 @@ Still missing? Check Settings → Behaviour for the minimum length and blocked f
     <string name="azu_welcome_pref_summary">Permissions, Works tab, automatic lyrics, CUE sheets</string>
     <!-- azu12: support -->
     <string name="azu_donate_category">Support</string>
-    <string name="azu_donate_kofi">Support on Ko-fi</string>
-    <string name="azu_donate_ecpay">ECPay (Taiwan: credit card / convenience store / ATM)</string>
+    <string name="azu_donate_kofi">Buy me a coffee</string>
+    <string name="azu_donate_ecpay">Donate via ECPay (Taiwan: card / convenience store / ATM)</string>
 </resources>

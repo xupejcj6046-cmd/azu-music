@@ -28,9 +28,10 @@ object AzuHistory {
     @Synchronized
     fun record(context: Context, mediaId: String) {
         if (mediaId.isEmpty()) return
+        val id = AzuCue.canonicalId(mediaId)
         val p = prefs(context)
-        val recent = pushRecent(readList(p.getString(KEY_RECENT, null)), mediaId, MAX_RECENT)
-        val counts = bumpCount(readMap(p.getString(KEY_COUNTS, null)), mediaId, MAX_COUNTS)
+        val recent = pushRecent(canonicalList(readList(p.getString(KEY_RECENT, null))), id, MAX_RECENT)
+        val counts = bumpCount(canonicalMap(readMap(p.getString(KEY_COUNTS, null))), id, MAX_COUNTS)
         p.edit {
             putString(KEY_RECENT, JSONArray(recent).toString())
             putString(KEY_COUNTS, JSONObject(counts as Map<*, *>).toString())
@@ -38,13 +39,30 @@ object AzuHistory {
     }
 
     /** 最近播放（新的在前）的 mediaId */
-    fun recent(context: Context): List<String> = readList(prefs(context).getString(KEY_RECENT, null))
+    fun recent(context: Context): List<String> =
+        canonicalList(readList(prefs(context).getString(KEY_RECENT, null)))
 
     /** 播放次數最多的 mediaId（同次數時照 mediaId 排，順序才固定） */
     fun mostPlayed(context: Context, n: Int): List<String> =
-        top(readMap(prefs(context).getString(KEY_COUNTS, null)), n)
+        top(canonicalMap(readMap(prefs(context).getString(KEY_COUNTS, null))), n)
 
     // ---- 以下是純邏輯，單元測試用 ----
+
+    /**
+     * azu13：CUE 分軌歌的 mediaId 改成不帶起訖時間的新格式。azu12 記下的舊 id 換成新的，
+     * 同一首（舊 id、新 id 都有）只留一筆，順序照第一次出現的位置。
+     */
+    fun canonicalList(list: List<String>): List<String> = list.map { AzuCue.canonicalId(it) }.distinct()
+
+    /** 同上，次數相加 */
+    fun canonicalMap(map: Map<String, Int>): Map<String, Int> {
+        val m = LinkedHashMap<String, Int>()
+        for ((k, v) in map) {
+            val id = AzuCue.canonicalId(k)
+            m[id] = (m[id] ?: 0) + v
+        }
+        return m
+    }
 
     fun pushRecent(list: List<String>, id: String, max: Int): List<String> =
         (listOf(id) + list.filter { it != id }).take(max)

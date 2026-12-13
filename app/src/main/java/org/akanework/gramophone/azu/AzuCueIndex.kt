@@ -180,7 +180,7 @@ object AzuCueIndex {
             .apply { if (p.endMs >= 0) setEndPositionMs(p.endMs) }
             .build()
         return song.buildUpon()
-            .setMediaId(AzuCue.mediaIdOf(msId, p.number, p.startMs, p.endMs))
+            .setMediaId(AzuCue.mediaIdOf(msId, p.number))
             .setClippingConfiguration(clip)
             .setMediaMetadata(
                 md.buildUpon()
@@ -225,25 +225,46 @@ object AzuCueIndex {
     fun isCueTrack(item: MediaItem?) = AzuCue.isCueId(item?.mediaId)
 
     /**
-     * 保證分軌歌帶著剪輯設定：播放佇列還原、外部控制（Android Auto 等）加進來的項目可能沒有，
-     * 照 mediaId 補回來。一般歌原樣回傳。
+     * 分軌歌現在的起訖（照目前的 .cue 算）。找不到這張 CUE、或這一軌不見了，就用 azu12 舊 id 裡帶的時間；
+     * 都沒有回 null。
      */
-    fun ensureClipping(item: MediaItem): MediaItem {
+    fun partOf(context: Context, id: AzuCue.CueId, path: String?): Pair<Long, Long>? {
+        val snap = current(context)
+        val entry = snap.byId[id.mediaStoreId] ?: path?.let { snap.byPath[it] }
+        // 不知道大檔長度（佇列還原時沒有）→ 不丟「開頭超過檔尾」的軌；中間的軌起訖跟讀曲庫時一樣
+        val part = entry?.let { AzuCue.split(it.file, null) }?.find { it.number == id.track }
+        if (part != null) return part.startMs to part.endMs
+        val start = id.legacyStartMs ?: return null
+        return start to (id.legacyEndMs ?: -1L)
+    }
+
+    /**
+     * 保證分軌歌帶著目前的剪輯設定、用新格式的 mediaId：播放佇列還原、外部控制（Android Auto 等）
+     * 加進來的項目可能沒有剪輯，或是 azu12 存下來的舊 id、舊時間。一般歌原樣回傳。
+     * 找不到起訖（CUE 資料夾被移除了）就不剪：整個大檔照樣能播，不會播到別的歌。
+     */
+    fun ensureClipping(context: Context, item: MediaItem): MediaItem {
         val id = AzuCue.parseId(item.mediaId) ?: return item
+        val newId = AzuCue.mediaIdOf(id.mediaStoreId, id.track)
+        val (startMs, endMs) = partOf(context, id, item.getFile()?.path)
+            ?: return if (item.mediaId == newId) item else item.buildUpon().setMediaId(newId).build()
         val c = item.clippingConfiguration
-        val wantEndUs = if (id.endMs >= 0) id.endMs * 1000 else Long.MIN_VALUE
-        if (c.startPositionMs == id.startMs && c.endPositionUs == wantEndUs) return item
-        return item.buildUpon().setClippingConfiguration(
+        val wantEndUs = if (endMs >= 0) endMs * 1000 else Long.MIN_VALUE
+        // 改過 .cue 時間後，存檔裡的長度是舊的；播放器還沒準備好前畫面會先顯示它，一起換掉
+        val wantDurMs = if (endMs >= 0) endMs - startMs else item.mediaMetadata.durationMs
+        if (item.mediaId == newId && c.startPositionMs == startMs && c.endPositionUs == wantEndUs
+            && item.mediaMetadata.durationMs == wantDurMs) return item
+        return item.buildUpon().setMediaId(newId).setClippingConfiguration(
             MediaItem.ClippingConfiguration.Builder()
-                .setStartPositionMs(id.startMs)
-                .apply { if (id.endMs >= 0) setEndPositionMs(id.endMs) }
+                .setStartPositionMs(startMs)
+                .apply { if (endMs >= 0) setEndPositionMs(endMs) }
                 .build()
-        ).build()
+        ).setMediaMetadata(item.mediaMetadata.buildUpon().setDurationMs(wantDurMs).build()).build()
     }
 
     // ---------------- 掃描 ----------------
 
-    /** App 啟動時呼叫：上次掃描超過 12 小時才重掃 */
+    /** 首頁 onStart 時呼叫：上次掃描超過 30 分鐘（RESCAN_AFTER_MS）才重掃 */
     fun maybeRescanOnStart(context: Context) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         if (trees(context).isEmpty()) return

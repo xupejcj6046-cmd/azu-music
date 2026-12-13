@@ -282,16 +282,8 @@ class MainActivity : BaseActivity() {
 
     // 阿梓音樂：多選時一次加很多首（原本只收一首）
     fun addToPlaylistDialog(items: List<MediaItem>) {
+        // 阿梓音樂 azu13：CUE 分軌歌也能加了（清單裡記成大檔路徑＋#AZUCUE:軌號）
         val songs = items.mapNotNull { Entry.ofMediaItem(it) }
-        // 阿梓音樂 azu12：CUE 分軌歌加不進清單，跟使用者說一聲
-        val cueSkipped = items.count { org.akanework.gramophone.azu.AzuCue.isCueId(it.mediaId) }
-        if (cueSkipped > 0) {
-            Toast.makeText(this@MainActivity,
-                if (songs.isEmpty()) getString(R.string.azu_cue_no_playlist)
-                else getString(R.string.azu_cue_no_playlist_some, cueSkipped),
-                Toast.LENGTH_LONG).show()
-            if (songs.isEmpty()) return
-        }
         if (songs.isEmpty()) {
             Toast.makeText(
                 this@MainActivity,

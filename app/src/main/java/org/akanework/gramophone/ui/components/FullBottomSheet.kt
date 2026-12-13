@@ -1491,14 +1491,7 @@ class FullBottomSheet
     }
 
     override fun onCheckedChanged(button: MaterialButton?, isChecked: Boolean) {
-        // 阿梓音樂 azu12：CUE 分軌歌不能加最愛（最愛是播放清單，只能記整個檔案）→ 按鈕彈回去
-        if (org.akanework.gramophone.azu.AzuCue.isCueId(instance?.currentMediaItem?.mediaId)) {
-            Toast.makeText(context, R.string.azu_cue_no_favorite, Toast.LENGTH_SHORT).show()
-            bottomSheetFavoriteButton.removeOnCheckedChangeListener(this)
-            bottomSheetFavoriteButton.isChecked = !isChecked
-            bottomSheetFavoriteButton.addOnCheckedChangeListener(this)
-            return
-        }
+        // 阿梓音樂 azu13：CUE 分軌歌也能加最愛（最愛清單裡記成大檔路徑＋#AZUCUE:軌號）
         instance?.currentMediaItem?.let { song ->
             val entry = Entry.ofMediaItem(song)
             if (entry != null)

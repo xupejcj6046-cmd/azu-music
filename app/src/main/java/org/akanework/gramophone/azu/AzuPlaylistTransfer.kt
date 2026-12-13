@@ -82,7 +82,8 @@ class AzuPlaylistTransfer(private val activity: MainActivity) {
                     val f = s.getFile() ?: return@mapNotNull null
                     AzuPlaylistIO.ExportSong(
                         f.absolutePath, s.mediaMetadata.title?.toString(),
-                        s.mediaMetadata.artist?.toString(), s.mediaMetadata.durationMs
+                        s.mediaMetadata.artist?.toString(), s.mediaMetadata.durationMs,
+                        AzuCue.parseId(s.mediaId)?.track,
                     )
                 }
                 val text = AzuPlaylistIO.toM3u8(name, list)
@@ -158,10 +159,16 @@ class AzuPlaylistTransfer(private val activity: MainActivity) {
         reader: uk.akane.libphonograph.reader.FlowReader
     ): String {
         val pathMap = reader.pathMapFlow.first()
-        val text = AzuPlaylistIO.decode(bytes, pathMap.keys)
+        // pathMap 裡還有分軌歌用的鍵（不是檔案路徑），比對檔名時不算
+        val paths = pathMap.keys.filterNot { AzuCue.isPathKey(it) }
+        val text = AzuPlaylistIO.decode(bytes, paths)
         val locations = AzuPlaylistIO.parseLocations(text)
-        val matched = AzuPlaylistIO.match(locations, pathMap.keys)
-        val entries = matched.mapNotNull { p -> p?.let { pathMap[it] }?.let { PlaylistSerializer.Entry.ofMediaItem(it) } }
+        val cueTracks = AzuPlaylistIO.parseCueTracks(text)
+        val matched = AzuPlaylistIO.match(locations, paths)
+        val entries = matched.mapIndexedNotNull { i, p ->
+            p?.let { cueTracks.getOrNull(i)?.let { t -> pathMap[AzuCue.pathKey(p, t)] } ?: pathMap[p] }
+                ?.let { PlaylistSerializer.Entry.ofMediaItem(it) }
+        }
         if (entries.isEmpty()) return ctx.getString(R.string.azu_playlist_import_none)
         val titles = reader.playlistListFlow.first().mapNotNull { it.title }.toSet()
         val name = AzuPlaylistIO.uniqueName(fileName) {

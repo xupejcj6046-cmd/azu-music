@@ -2092,7 +2092,7 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
     ): ListenableFuture<List<MediaItem>> = lifecycleScope.future(Dispatchers.Default) {
         val expanded = libraryTreeLoader.addMediaItems(mediaItems).await()
         // 阿梓音樂 azu12：CUE 分軌歌一定要帶剪輯（外部控制加進來的可能沒有）
-        mapMediaItemsForFavorites(expanded.mediaItems.map { org.akanework.gramophone.azu.AzuCueIndex.ensureClipping(it) })
+        mapMediaItemsForFavorites(expanded.mediaItems.map { org.akanework.gramophone.azu.AzuCueIndex.ensureClipping(this@GramophonePlaybackService, it) })
     }
 
     override fun onSetMediaItems(
@@ -2103,7 +2103,7 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
         startPositionMs: Long
     ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = lifecycleScope.future(Dispatchers.Default) {
         val expanded = libraryTreeLoader.addMediaItems(mediaItems).await()
-        val mapped = mapMediaItemsForFavorites(expanded.mediaItems.map { org.akanework.gramophone.azu.AzuCueIndex.ensureClipping(it) })
+        val mapped = mapMediaItemsForFavorites(expanded.mediaItems.map { org.akanework.gramophone.azu.AzuCueIndex.ensureClipping(this@GramophonePlaybackService, it) })
         MediaSession.MediaItemsWithStartPosition(mapped, expanded.startIndex ?: startIndex, startPositionMs)
     }
 }

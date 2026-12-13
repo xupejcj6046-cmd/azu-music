@@ -17,7 +17,11 @@ object AzuPlaylistIO {
     /** 匯入檔大小上限（跟上游讀播放清單一樣 5 MB） */
     const val MAX_BYTES = 5L * 1024L * 1024L
 
-    data class ExportSong(val path: String, val title: String?, val artist: String?, val durationMs: Long?)
+    /** [cueTrack]：CUE 分軌歌的軌號（azu13；一般歌 null），匯出時多寫一行 #AZUCUE:軌號 */
+    data class ExportSong(
+        val path: String, val title: String?, val artist: String?, val durationMs: Long?,
+        val cueTrack: Int? = null,
+    )
 
     private fun oneLine(s: String) = s.replace(Regex("[\\r\\n]+"), " ").trim()
 
@@ -29,6 +33,8 @@ object AzuPlaylistIO {
             val title = s.title?.let(::oneLine)?.takeIf { it.isNotEmpty() }
                 ?: s.path.replace('\\', '/').substringAfterLast('/').substringBeforeLast('.')
             val artist = s.artist?.let(::oneLine)?.takeIf { it.isNotEmpty() }
+            // 阿梓音樂 azu13：分軌歌的路徑是整個大檔，前面標第幾軌（別的播放器當註解略過、播整張）
+            if (s.cueTrack != null) sb.append(AzuCue.m3uComment(s.cueTrack)).append('\n')
             sb.append("#EXTINF:").append(seconds).append(',')
             if (artist != null) sb.append(artist).append(" - ")
             sb.append(title).append('\n')
@@ -60,6 +66,26 @@ object AzuPlaylistIO {
                 }
             }
             .toList()
+
+    /**
+     * azu13：每一個位置（跟 [parseLocations] 一一對應）前面有沒有 #AZUCUE:軌號（阿梓音樂自己寫的
+     * CUE 分軌標記），有就回軌號，沒有 null。
+     */
+    fun parseCueTracks(text: String): List<Int?> {
+        val out = mutableListOf<Int?>()
+        var pending: Int? = null
+        for (raw in text.removePrefix("\uFEFF").lineSequence()) {
+            val line = raw.trim()
+            if (line.isEmpty()) continue
+            if (line.startsWith("#")) {
+                AzuCue.trackFromComments(listOf(line))?.let { pending = it }
+                continue
+            }
+            out.add(pending)
+            pending = null
+        }
+        return out
+    }
 
     private fun segments(path: String) =
         path.split('/').filter { it.isNotEmpty() && it != "." && it != ".." }

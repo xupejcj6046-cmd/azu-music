@@ -49,27 +49,62 @@ object AzuCue {
         val endMs: Long,
     )
 
-    data class CueId(val mediaStoreId: Long, val track: Int, val startMs: Long, val endMs: Long)
+    /**
+     * 分軌歌的身分：大檔的 MediaStore id＋軌號。
+     * [legacyStartMs]／[legacyEndMs] 只有 azu12 的舊 id（裡面帶起訖時間）才有；新的 id 不帶時間，
+     * 起訖一律照目前的 .cue 算，所以改了 .cue 的時間，播放紀錄、最愛、清單都還對得回來（azu13）。
+     */
+    data class CueId(
+        val mediaStoreId: Long,
+        val track: Int,
+        val legacyStartMs: Long? = null,
+        val legacyEndMs: Long? = null,
+    )
 
     // ---------------- mediaId ----------------
 
-    fun mediaIdOf(mediaStoreId: Long, track: Int, startMs: Long, endMs: Long) =
-        "$MEDIA_ID_PREFIX$mediaStoreId:$track:$startMs:$endMs"
+    fun mediaIdOf(mediaStoreId: Long, track: Int) = "$MEDIA_ID_PREFIX$mediaStoreId:$track"
 
     fun isCueId(mediaId: String?) = mediaId?.startsWith(MEDIA_ID_PREFIX) == true
 
-    /** 格式不對回 null（呼叫的地方就當一般歌、不剪） */
+    /** 格式不對回 null（呼叫的地方就當一般歌、不剪）。新格式「id:軌號」、azu12 舊格式「id:軌號:起:訖」都認得 */
     fun parseId(mediaId: String?): CueId? {
         if (!isCueId(mediaId)) return null
         val p = mediaId!!.substring(MEDIA_ID_PREFIX.length).split(':')
-        if (p.size != 4) return null
+        if (p.size != 2 && p.size != 4) return null
         val id = p[0].toLongOrNull() ?: return null
         val track = p[1].toIntOrNull() ?: return null
+        if (p.size == 2) return CueId(id, track)
         val start = p[2].toLongOrNull() ?: return null
         val end = p[3].toLongOrNull() ?: return null
         if (start < 0 || (end != -1L && end <= start)) return null
         return CueId(id, track, start, end)
     }
+
+    /** azu12 的舊 id 換成新格式；新格式、一般歌、壞掉的 id 原樣回傳 */
+    fun canonicalId(mediaId: String): String =
+        parseId(mediaId)?.let { mediaIdOf(it.mediaStoreId, it.track) } ?: mediaId
+
+    // ---------------- 播放清單 ----------------
+
+    /**
+     * 分軌歌在 M3U 裡的寫法：路徑照樣寫大檔（別的播放器會播整張），前面加一行這個註解標明第幾軌，
+     * 阿梓音樂讀回來時用「路徑＋軌號」對回分軌。
+     */
+    const val M3U_TAG = "#AZUCUE:"
+
+    fun m3uComment(track: Int) = "$M3U_TAG$track"
+
+    /** 從一首歌的附帶註解找出軌號；沒有（一般歌）回 null */
+    fun trackFromComments(comments: List<String>?): Int? =
+        comments?.firstNotNullOfOrNull { c ->
+            c.trim().takeIf { it.startsWith(M3U_TAG) }?.substring(M3U_TAG.length)?.trim()?.toIntOrNull()
+        }
+
+    /** 曲庫 pathMap 裡分軌歌用的鍵（「\u0000」不會出現在真的路徑裡，跟一般歌的路徑不會撞） */
+    fun pathKey(path: String, track: Int) = "$path\u0000$track"
+
+    fun isPathKey(key: String) = key.indexOf('\u0000') >= 0
 
     /** 分軌歌 → 大檔的 MediaStore id；一般歌照原本規則（MediaStore:123） */
     fun mediaStoreIdOf(mediaId: String?): Long? {
@@ -218,6 +253,8 @@ object AzuCue {
             kept.add(t to s)
         }
         if (kept.size < 2) return null
+        // 軌號是分軌歌的身分（azu13），同一個大檔裡重複就分不出誰是誰 → 這份 CUE 不可信
+        if (kept.map { it.first.number }.toSet().size != kept.size) return null
         return kept.mapIndexed { i, (t, s) ->
             val end = if (i + 1 < kept.size) kept[i + 1].second else -1L
             Part(t.number, t.title, t.performer, t.songwriter, s, end)

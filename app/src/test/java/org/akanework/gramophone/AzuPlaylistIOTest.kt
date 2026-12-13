@@ -114,6 +114,29 @@ class AzuPlaylistIOTest {
     }
 
     @Test
+    fun cueTrackTagsLineUpWithLocations() {
+        // azu13：阿梓音樂寫的 #AZUCUE:軌號 對到緊接著的那個位置；其他位置是 null
+        val text = "\uFEFF#EXTM3U\r\n#AZUCUE:2\r\n#EXTINF:120,OP\r\n/m/a.flac\r\n" +
+            "#EXTINF:200,x\r\n/m/b.flac\r\n\r\n#AZUCUE:5\r\n/m/a.flac\r\nhttp://x/y.mp3\r\n"
+        assertEquals(listOf("/m/a.flac", "/m/b.flac", "/m/a.flac", "http://x/y.mp3"), AzuPlaylistIO.parseLocations(text))
+        assertEquals(listOf(2, null, 5, null), AzuPlaylistIO.parseCueTracks(text))
+        // 標記後面沒有位置 → 不會多出一筆
+        assertEquals(listOf<Int?>(null), AzuPlaylistIO.parseCueTracks("/m/a.flac\n#AZUCUE:3\n"))
+    }
+
+    @Test
+    fun exportedCueTracksComeBackOnImport() {
+        // azu13：匯出時分軌歌多寫 #AZUCUE:軌號，匯入讀回同一軌；一般歌沒有標記
+        val text = AzuPlaylistIO.toM3u8("x", listOf(
+            AzuPlaylistIO.ExportSong("/m/a.flac", "OP", "A", 90_000, cueTrack = 2),
+            AzuPlaylistIO.ExportSong("/m/b.mp3", "B", null, 60_000),
+            AzuPlaylistIO.ExportSong("/m/a.flac", "ED", "A", 80_000, cueTrack = 7),
+        ))
+        assertEquals(listOf("/m/a.flac", "/m/b.mp3", "/m/a.flac"), AzuPlaylistIO.parseLocations(text))
+        assertEquals(listOf(2, null, 7), AzuPlaylistIO.parseCueTracks(text))
+    }
+
+    @Test
     fun tooBigIsRejected() {
         assertNull(AzuPlaylistIO.checkSize(AzuPlaylistIO.MAX_BYTES + 1L))
         assertEquals(100L, AzuPlaylistIO.checkSize(100L))
