@@ -87,9 +87,17 @@ object AzuPlaylistIO {
         return out
     }
 
-    private fun segments(path: String) =
-        path.split('/').filter { it.isNotEmpty() && it != "." && it != ".." }
-            .map { it.lowercase() }
+    private fun segments(path: String): List<String> {
+        val parts = ArrayList<String>()
+        for (part in path.split('/')) {
+            when (part) {
+                "", "." -> continue
+                ".." -> if (parts.isNotEmpty()) parts.removeAt(parts.lastIndex)
+                else -> parts.add(part.lowercase())
+            }
+        }
+        return parts
+    }
 
     /**
      * 每一個位置對到曲庫裡的哪個檔案（對不到是 null）。
@@ -99,7 +107,7 @@ object AzuPlaylistIO {
     fun match(locations: List<String>, libraryPaths: Collection<String>): List<String?> {
         val exact = libraryPaths.toHashSet()
         val byName = HashMap<String, MutableList<Pair<String, List<String>>>>()
-        for (p in libraryPaths) {
+        for (p in exact) {
             val seg = segments(p)
             val name = seg.lastOrNull() ?: continue
             byName.getOrPut(name) { mutableListOf() }.add(p to seg)
@@ -145,6 +153,14 @@ object AzuPlaylistIO {
      * 每種編碼都試著解，挑「對到最多首歌」的；一樣多時照上面的順序（UTF-8 優先）。
      */
     fun decode(bytes: ByteArray, libraryPaths: Collection<String>): String {
+        // Windows 匯出的 UTF-16 以 BOM 判斷位元組順序，避免把 NUL 當成檔名的一部分。
+        if (bytes.size >= 2) {
+            val bom = ((bytes[0].toInt() and 255) shl 8) or (bytes[1].toInt() and 255)
+            if (bom == 0xFEFF || bom == 0xFFFE) {
+                return strictDecode(bytes, Charsets.UTF_16)
+                    ?: throw IllegalArgumentException("UTF-16 播放清單不完整")
+            }
+        }
         var best: String? = null
         var bestCount = -1
         for (name in candidateCharsets) {

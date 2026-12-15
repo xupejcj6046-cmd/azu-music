@@ -393,7 +393,15 @@ class LrcUtilsTest {
     fun testTemplateLrcTranslationType1() {
         val lrc = parseSynced(LrcTestData.ALL_STAR)
         assertNotNull(lrc)
-        assertEquals(LrcTestData.ALL_STAR_PARSED, lrc)
+        // The app hides translations identical to the original. Keep checking every other line.
+        val fixture = LrcTestData.ALL_STAR_PARSED
+        val pair = fixture.filter { it.start == 24300uL }
+        assertEquals(2, pair.size)
+        assertEquals(pair.first().text, pair.last().text)
+        val duplicate = pair.single { it.isTranslated }
+        val expected = if (org.akanework.gramophone.logic.utils.Flags.HIDE_SAME_TRANSLATIONS)
+            fixture - duplicate else fixture
+        assertEquals(expected, lrc)
     }
 
     @Test

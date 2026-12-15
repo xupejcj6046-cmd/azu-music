@@ -67,6 +67,7 @@ class LastPlayedManager(
 
     var allowSavingState = true
     private var job: Job? = null
+    private val latestSave = LatestPlaylistSave()
     private val prefs by lazy { context.getSharedPreferences("LastPlayedManager", 0) }
 
     private fun dumpPlaylist(): MediaItemsWithStartPosition {
@@ -101,6 +102,7 @@ class LastPlayedManager(
             CircularShuffleOrder.Persistent(controller.exoPlayer.shuffleOrder as CircularShuffleOrder)
         else null
         val ended = controller.playbackState == Player.STATE_ENDED
+        val revision = latestSave.begin()
         job?.cancel()
         job = CoroutineScope(Dispatchers.Default).launch {
             if (BuildConfig.DEBUG) {
@@ -145,18 +147,19 @@ class LastPlayedManager(
                     b.writeStringSafe(it.getFile()?.path)
                     b.toString()
                 })
-            prefs.edit {
-                putStringSet("last_played_lst", lastPlayed.first)
-                putString("last_played_grp", lastPlayed.second)
-                putInt("last_played_idx", data.startIndex)
-                putLong("last_played_pos", data.startPositionMs)
-                putInt("repeat_mode", repeatMode)
-                putBoolean("shuffle", shuffleModeEnabled)
-                putString("shuffle_persist", persistent?.toString())
-                putBoolean("ended", ended)
-                putFloat("speed", playbackParameters.speed)
-                putFloat("pitch", playbackParameters.pitch)
-                apply()
+            latestSave.writeIfCurrent(revision) {
+                prefs.edit {
+                    putStringSet("last_played_lst", lastPlayed.first)
+                    putString("last_played_grp", lastPlayed.second)
+                    putInt("last_played_idx", data.startIndex)
+                    putLong("last_played_pos", data.startPositionMs)
+                    putInt("repeat_mode", repeatMode)
+                    putBoolean("shuffle", shuffleModeEnabled)
+                    putString("shuffle_persist", persistent?.toString())
+                    putBoolean("ended", ended)
+                    putFloat("speed", playbackParameters.speed)
+                    putFloat("pitch", playbackParameters.pitch)
+                }
             }
         }
     }
