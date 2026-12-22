@@ -1,5 +1,7 @@
 # 阿梓音樂（Azu Music）
 
+阿梓系列：[阿梓相簿](https://github.com/xupejcj6046-cmd/azu-gallery)・阿梓音樂・[阿梓看圖](https://github.com/xupejcj6046-cmd/oculante)・[梓喵圖床](https://azu-cat.com/)・[全部作品](https://azu-cat.com/apps)
+
 **給動漫迷的 Android 本機音樂播放器：OP／ED 依作品分類、聲優自動拆開、同步歌詞、日文五十音排序，也能串流自己的 Navidrome。**
 
 改自開源播放器 [Gramophone](https://github.com/FoedusProgramme/Gramophone)，免費、沒有廣告、不收集資料。介面是繁體中文（也有英文）。
